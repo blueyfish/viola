@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 Tipz Team
+// SPDX-FileCopyrightText: Tipz Team
 // SPDX-License-Identifier: Apache-2.0
 
 // Top-level build file where you can add configuration options common to all sub-projects/modules.

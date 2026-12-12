@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tipz Team
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Viola
 Elegant and beautiful browser.
 

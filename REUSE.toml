@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: Tipz Team
+# SPDX-License-Identifier: Apache-2.0
+
+version = 1
+SPDX-PackageName = "Viola Browser"
+SPDX-PackageSupplier = "Tipz Team"
+SPDX-PackageDownloadLocation = "https://codeberg.org/TipzTeam/viola"
+
+[[annotations]]
+path = [
+    ".github/workflows/**",
+    ".gitignore",
+    "assets/**",
+    "app/schemas/**",
+    "app/src/main/ic_launcher-playstore.png",
+    "app/src/main/res/drawable/app_logo.png",
+    "app/src/main/res/mipmap-*/ic_launcher.png",
+    "app/src/main/res/mipmap-*/ic_launcher_foreground.webp",
+    "docs/**",
+    "crowdin.yml",
+    "mkdocs.yml",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Tipz Team"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+    "app/src/main/java/tipz/viola/search/SuggestionAdapter.kt",
+    "app/src/main/java/tipz/viola/search/SuggestionProvider.kt",
+    "app/src/main/java/tipz/viola/ext/HttpURLConnection.kt",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "The LineageOS Project",
+    "Tipz Team",
+]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "gradle/wrapper/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2007-2026 Gradle, Inc."
+SPDX-License-Identifier = "Apache-2.0"

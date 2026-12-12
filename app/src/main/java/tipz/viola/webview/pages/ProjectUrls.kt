@@ -1,4 +1,4 @@
-// Copyright (c) 2022-2025 Tipz Team
+// SPDX-FileCopyrightText: Tipz Team
 // SPDX-License-Identifier: Apache-2.0
 
 package tipz.viola.webview.pages

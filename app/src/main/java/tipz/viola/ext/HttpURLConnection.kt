@@ -1,5 +1,5 @@
-// Copyright (c) 2023 The LineageOS Project
-// Copyright (c) 2024 Tipz Team
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-FileCopyrightText: Tipz Team
 // SPDX-License-Identifier: Apache-2.0
 
 package tipz.viola.ext

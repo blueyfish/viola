@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Tipz Team
+// SPDX-License-Identifier: Apache-2.0
+
 package tipz.viola.widget
 
 import android.content.Context

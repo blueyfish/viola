@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (c) 2023-2025 Tipz Team
+<!--
+     SPDX-FileCopyrightText: Tipz Team
      SPDX-License-Identifier: Apache-2.0
 -->
 <!-- Derived from https://github.com/androidx/androidx/blob/8cb282cc/preference/preference/res/layout/preference_widget_switch_compat.xml -->

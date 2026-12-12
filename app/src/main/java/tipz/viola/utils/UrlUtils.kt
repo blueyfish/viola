@@ -1,4 +1,4 @@
-// Copyright (c) 2021-2026 Tipz Team
+// SPDX-FileCopyrightText: Tipz Team
 // SPDX-License-Identifier: Apache-2.0
 
 package tipz.viola.utils
