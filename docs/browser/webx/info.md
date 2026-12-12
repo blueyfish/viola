@@ -22,6 +22,7 @@ Specifically, the modifications include the addition of default CSS styles, remo
 As Lua scripts can cause WebView to not render the page at all, it was necessary to remove all script tags. It could however be improved to only remove Lua scripts but not JavaScript.
 
 In current versions, the available features are as follows:
+
 - [x] HTML rendering
 - [x] Basic CSS styles
 - [ ] Lua script execution

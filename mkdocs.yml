@@ -1,0 +1,29 @@
+site_name: Viola Browser
+
+repo_url: https://codeberg.org/TipzTeam/viola
+edit_uri: _edit/master/docs/
+
+theme:
+  name: readthedocs
+  highlightjs: true
+
+nav:
+  - Home: index.md
+  - JavaScript Interface APIs: browser/wvjs/ViolaBrowser.md
+  - Bussin WebX:
+    - Information: browser/webx/info.md
+    - Usage: browser/webx/usage.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        # See: https://mkdocstrings.github.io/python/usage/
+        python:
+          options:
+            docstring_style: sphinx
+
+markdown_extensions:
+  - markdown_include.include:
+      base_path: .
+  - admonition
