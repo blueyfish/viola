@@ -16,7 +16,6 @@ import tipz.viola.ext.isDarkMode
 import tipz.viola.settings.SettingsKeys
 import tipz.viola.settings.SettingsSharedPreference
 
-
 open class BaseActivity : AppCompatActivity() {
     val settingsPreference = SettingsSharedPreference.instance
 
@@ -49,17 +48,17 @@ open class BaseActivity : AppCompatActivity() {
         lateinit var windowInsetsController: WindowInsetsControllerCompat
 
         fun performThemeModeChecks(context: Context) {
-            val mode = when (SettingsSharedPreference.instance.getInt(SettingsKeys.themeId)) {
-                1 -> AppCompatDelegate.MODE_NIGHT_NO
-                2 -> AppCompatDelegate.MODE_NIGHT_YES
-                else -> {
-                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.O_MR1)
-                        AppCompatDelegate.MODE_NIGHT_AUTO_BATTERY
-                    else AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            val mode =
+                when (SettingsSharedPreference.instance.getInt(SettingsKeys.themeId)) {
+                    1 -> AppCompatDelegate.MODE_NIGHT_NO
+                    2 -> AppCompatDelegate.MODE_NIGHT_YES
+                    else -> {
+                        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.O_MR1)
+                            AppCompatDelegate.MODE_NIGHT_AUTO_BATTERY
+                        else AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                    }
                 }
-            }
             AppCompatDelegate.setDefaultNightMode(mode)
-
 
             windowInsetsController.isAppearanceLightStatusBars = !context.isDarkMode()
             windowInsetsController.isAppearanceLightNavigationBars = !context.isDarkMode()

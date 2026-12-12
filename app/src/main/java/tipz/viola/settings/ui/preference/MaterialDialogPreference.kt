@@ -12,5 +12,6 @@ class MaterialDialogPreference : DialogPreference {
     lateinit var materialDialogPreferenceListener: MaterialDialogPreferenceListener
 
     constructor(context: Context) : super(context, null)
+
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
 }

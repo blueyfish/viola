@@ -24,6 +24,7 @@ import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -40,7 +41,6 @@ import tipz.viola.ext.showMessage
 import tipz.viola.ext.uriFromFile
 import tipz.viola.settings.ui.SettingsActivity
 import tipz.viola.webview.activity.BaseActivity
-import java.io.File
 
 class DownloadActivity : BaseActivity() {
     private lateinit var binding: ActivityRecyclerDataListBinding
@@ -145,7 +145,7 @@ class DownloadActivity : BaseActivity() {
                     Intent(this, SettingsActivity::class.java)
                         .putExtra(
                             SettingsActivity.EXTRA_INITIAL_PREF_SCREEN,
-                            R.xml.preference_settings_downloads
+                            R.xml.preference_settings_downloads,
                         )
                 )
             }
@@ -153,11 +153,10 @@ class DownloadActivity : BaseActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    class ItemsAdapter(
-        private val activity: DownloadActivity
-    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        class ListViewHolder(binding: TemplateIconTitleDescriptorTimeBinding)
-            : RecyclerView.ViewHolder(binding.root) {
+    class ItemsAdapter(private val activity: DownloadActivity) :
+        RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        class ListViewHolder(binding: TemplateIconTitleDescriptorTimeBinding) :
+            RecyclerView.ViewHolder(binding.root) {
             val back: ConstraintLayout = binding.bg
             val icon: AppCompatImageView = binding.icon
             val title: AppCompatTextView = binding.title
@@ -165,25 +164,36 @@ class DownloadActivity : BaseActivity() {
             val time: AppCompatTextView = binding.time
         }
 
-        class EmptyViewHolder(binding: TemplateEmptyBinding)
-            : RecyclerView.ViewHolder(binding.root) {
+        class EmptyViewHolder(binding: TemplateEmptyBinding) :
+            RecyclerView.ViewHolder(binding.root) {
             val text: AppCompatTextView = binding.text
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
             if (listData.isEmpty()) {
-                EmptyViewHolder(TemplateEmptyBinding.inflate(
-                    LayoutInflater.from(parent.context), parent, false))
+                EmptyViewHolder(
+                    TemplateEmptyBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false,
+                    )
+                )
             } else {
-                ListViewHolder(TemplateIconTitleDescriptorTimeBinding.inflate(
-                    LayoutInflater.from(parent.context), parent, false))
+                ListViewHolder(
+                    TemplateIconTitleDescriptorTimeBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false,
+                    )
+                )
             }
 
         @SuppressLint("SimpleDateFormat")
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             if (listData.isEmpty()) {
-                if (holder is EmptyViewHolder) holder.text.text =
-                    activity.resources.getString(R.string.list_empty_hint, activity.title)
+                if (holder is EmptyViewHolder)
+                    holder.text.text =
+                        activity.resources.getString(R.string.list_empty_hint, activity.title)
                 return
             }
 
@@ -205,10 +215,11 @@ class DownloadActivity : BaseActivity() {
                         val openUri = activity.uriFromFile(file)
                         Log.i(LOG_TAG, "onClickListener(): taskId=$taskId, openUri=$openUri")
 
-                        val intent = Intent()
-                            .setAction(Intent.ACTION_VIEW)
-                            .setData(openUri)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        val intent =
+                            Intent()
+                                .setAction(Intent.ACTION_VIEW)
+                                .setData(openUri)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         try {
                             activity.startActivity(intent)
                         } catch (e: ActivityNotFoundException) {
@@ -219,9 +230,11 @@ class DownloadActivity : BaseActivity() {
                 }
 
                 holder.back.setOnLongClickListener { view: View? ->
-                    val popup = PopupMenu(
-                        activity, view!!
-                    )
+                    val popup =
+                        PopupMenu(
+                            activity,
+                            view!!,
+                        )
                     val menu = popup.menu
                     PopupMenuMap.addMenu(menu, PopupMenuMap.DELETE)
                     PopupMenuMap.addMenu(menu, PopupMenuMap.COPY_URL)

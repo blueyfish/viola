@@ -6,21 +6,22 @@ package tipz.viola.webview
 import android.content.Context
 import android.util.Log
 import androidx.core.net.toUri
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import tipz.viola.download.MiniDownloadHelper
-import tipz.viola.settings.SettingsKeys
-import tipz.viola.settings.SettingsSharedPreference
 import java.io.File
 import java.io.FileOutputStream
 import java.net.MalformedURLException
 import java.util.Scanner
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import tipz.viola.download.MiniDownloadHelper
+import tipz.viola.settings.SettingsKeys
+import tipz.viola.settings.SettingsSharedPreference
 
 open class AdServersClient(
-    private val context: Context, private val pref: SettingsSharedPreference
+    private val context: Context,
+    private val pref: SettingsSharedPreference,
 ) {
     var adServers: HashSet<String> = hashSetOf()
 
@@ -47,16 +48,14 @@ open class AdServersClient(
         pref.setInt(SettingsKeys.adClientApi, LATEST_API)
 
         // Create the file
-        if (!adServersFile.exists())
-            adServersFile.createNewFile()
+        if (!adServersFile.exists()) adServersFile.createNewFile()
 
         // First launch check
         if (pref.getString(SettingsKeys.adServerUrls).isEmpty())
             pref.setString(SettingsKeys.adServerUrls, defaultAdServers)
 
         // Import servers
-        if (pref.getIntBool(SettingsKeys.enableAdBlock))
-            importAdServers()
+        if (pref.getIntBool(SettingsKeys.enableAdBlock)) importAdServers()
     }
 
     fun importAdServers() {
@@ -65,8 +64,10 @@ open class AdServersClient(
             adServers.clear()
 
             try {
-                val servers = GZIPInputStream(
-                    adServersFile.inputStream()).bufferedReader().use { it.readText() }
+                val servers =
+                    GZIPInputStream(adServersFile.inputStream()).bufferedReader().use {
+                        it.readText()
+                    }
                 adServers.addAll(servers.split("\n"))
             } catch (e: Exception) {
                 Log.e(LOG_TAG, "Encountered exception when importing!")
@@ -85,8 +86,14 @@ open class AdServersClient(
 
             var hostsRawFiles = ""
             pref.getString(SettingsKeys.adServerUrls).split("\n").forEach {
-                hostsRawFiles += String(MiniDownloadHelper.startDownloadWithDialog(
-                    context, it).response)
+                hostsRawFiles +=
+                    String(
+                        MiniDownloadHelper.startDownloadWithDialog(
+                                context,
+                                it,
+                            )
+                            .response
+                    )
                 hostsRawFiles += "\n"
             }
 
@@ -126,7 +133,8 @@ open class AdServersClient(
             return false
         }
         val index = host.indexOf(".")
-        return index >= 0 && (adServers.contains(host) ||
+        return index >= 0 &&
+            (adServers.contains(host) ||
                 index + 1 < host.length && isAdHost(host.substring(index + 1)))
     }
 
@@ -140,11 +148,13 @@ open class AdServersClient(
         private const val LATEST_API = 1
 
         /* Default built-in ad servers list */
-        val defaultAdServers = """
+        val defaultAdServers =
+            """
             https://raw.githubusercontent.com/AdAway/adaway.github.io/master/hosts.txt
             https://cdn.jsdelivr.net/gh/jerryn70/GoodbyeAds@master/Hosts/GoodbyeAds.txt
             http://sbc.io/hosts/hosts
             https://hostfiles.frogeye.fr/firstparty-trackers-hosts.txt
-        """.trimIndent()
+            """
+                .trimIndent()
     }
 }

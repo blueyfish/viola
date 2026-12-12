@@ -20,53 +20,64 @@ class SearchFragment : ExtPreferenceFragment(R.string.pref_main_search) {
         val searchDisplayList = SearchEngineEntries.getEngineDisplayList(requireContext(), SEARCH)
         findPreference<Preference>(PREF_SEARCH_ENGINE)?.run {
             setOnPreferenceClickListener {
-                val listPickerObject = ListPickerAlertDialog.ListPickerObject().apply {
-                    preference = it
-                    nameList = searchNameList
-                    displayList = searchDisplayList
-                    namePreference = SettingsKeys.searchName
-                    nameToIdFunction = { name -> searchNameList.indexOfFirst { it == name } }
-                    stringPreference = SettingsKeys.searchCustomUrl
-                    dialogTitleResId = R.string.search_engine
-                    dialogCustomMessageResId = R.string.search_dialog_custom_message
-                    dialogCustomTemplates = SearchEngineEntries.placeholderList
-                    customIndexEnabled = true
-                    customIndex = searchNameList.size - 1
-                }
+                val listPickerObject =
+                    ListPickerAlertDialog.ListPickerObject().apply {
+                        preference = it
+                        nameList = searchNameList
+                        displayList = searchDisplayList
+                        namePreference = SettingsKeys.searchName
+                        nameToIdFunction = { name -> searchNameList.indexOfFirst { it == name } }
+                        stringPreference = SettingsKeys.searchCustomUrl
+                        dialogTitleResId = R.string.search_engine
+                        dialogCustomMessageResId = R.string.search_dialog_custom_message
+                        dialogCustomTemplates = SearchEngineEntries.placeholderList
+                        customIndexEnabled = true
+                        customIndex = searchNameList.size - 1
+                    }
 
                 ListPickerAlertDialog(settingsActivity, settingsPreference, listPickerObject)
-                    .create().show()
+                    .create()
+                    .show()
                 true
             }
-            summary = searchDisplayList[searchNameList.indexOfFirst {
-                it == settingsPreference.getString(SettingsKeys.searchName)
-            }]
+            summary =
+                searchDisplayList[
+                    searchNameList.indexOfFirst {
+                        it == settingsPreference.getString(SettingsKeys.searchName)
+                    }]
         }
         val suggestionNameList = SearchEngineEntries.getEngineNameList(SUGGESTION)
-        val suggestionDisplayList = SearchEngineEntries.getEngineDisplayList(requireContext(), SUGGESTION)
+        val suggestionDisplayList =
+            SearchEngineEntries.getEngineDisplayList(requireContext(), SUGGESTION)
         findPreference<Preference>(PREF_SEARCH_SUGGESTIONS)?.run {
             setOnPreferenceClickListener {
-                val listPickerObject = ListPickerAlertDialog.ListPickerObject().apply {
-                    preference = it
-                    nameList = suggestionNameList
-                    displayList = suggestionDisplayList
-                    namePreference = SettingsKeys.suggestionsName
-                    nameToIdFunction = { name -> suggestionNameList.indexOfFirst { it == name } }
-                    stringPreference = SettingsKeys.suggestionsCustomUrl
-                    dialogTitleResId = R.string.search_suggestions_title
-                    dialogCustomMessageResId = R.string.search_dialog_custom_message
-                    dialogCustomTemplates = SearchEngineEntries.placeholderList
-                    customIndexEnabled = true
-                    customIndex = suggestionNameList.size - 1
-                }
+                val listPickerObject =
+                    ListPickerAlertDialog.ListPickerObject().apply {
+                        preference = it
+                        nameList = suggestionNameList
+                        displayList = suggestionDisplayList
+                        namePreference = SettingsKeys.suggestionsName
+                        nameToIdFunction = { name ->
+                            suggestionNameList.indexOfFirst { it == name }
+                        }
+                        stringPreference = SettingsKeys.suggestionsCustomUrl
+                        dialogTitleResId = R.string.search_suggestions_title
+                        dialogCustomMessageResId = R.string.search_dialog_custom_message
+                        dialogCustomTemplates = SearchEngineEntries.placeholderList
+                        customIndexEnabled = true
+                        customIndex = suggestionNameList.size - 1
+                    }
 
                 ListPickerAlertDialog(settingsActivity, settingsPreference, listPickerObject)
-                    .create().show()
+                    .create()
+                    .show()
                 true
             }
-            summary = suggestionDisplayList[suggestionNameList.indexOfFirst {
-                it == settingsPreference.getString(SettingsKeys.suggestionsName)
-            }]
+            summary =
+                suggestionDisplayList[
+                    suggestionNameList.indexOfFirst {
+                        it == settingsPreference.getString(SettingsKeys.suggestionsName)
+                    }]
         }
     }
 

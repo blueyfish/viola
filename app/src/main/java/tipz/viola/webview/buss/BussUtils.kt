@@ -26,8 +26,7 @@ object BussUtils {
     fun sendAndRequestResponse(view: VWebView, url: String): Boolean {
         if (!view.settingsPreference.getIntBool(SettingsKeys.enableWebX)) return false
         if (!url.startsWith(bussPrefix)) return false
-        val split = url.replace(bussPrefix, "")
-            .replace('.', '/')
+        val split = url.replace(bussPrefix, "").replace('.', '/')
         view.onPageInformationUpdated(PageLoadState.PAGE_STARTED, url)
         view.onPageLoadProgressChanged(20)
 
@@ -41,17 +40,20 @@ object BussUtils {
                 MainScope().launch {
                     // No data returned means it probably isn't registered
                     view.onPageInformationUpdated(
-                        PageLoadState.PAGE_ERROR, url,
-                        description = "net::ERR_NAME_NOT_RESOLVED")
+                        PageLoadState.PAGE_ERROR,
+                        url,
+                        description = "net::ERR_NAME_NOT_RESOLVED",
+                    )
                 }
                 return@launch
             }
             val ip: String = JSONObject(String(data)).getString("ip")
 
-            val realUrl = if (ip.contains(githubPrefix))
-                "https://raw.githubusercontent.com/" +
+            val realUrl =
+                if (ip.contains(githubPrefix))
+                    "https://raw.githubusercontent.com/" +
                         "${ip.replace(githubPrefix, "")}/main/index.html"
-            else UrlUtils.UrlOrSearchValidator.validate(view.settingsPreference, ip, 1)
+                else UrlUtils.UrlOrSearchValidator.validate(view.settingsPreference, ip, 1)
             MainScope().launch { view.onPageLoadProgressChanged(40) }
 
             val htmlData = MiniDownloadHelper.startDownload(realUrl).response
@@ -60,8 +62,10 @@ object BussUtils {
                     // For those that can't download data, use a more generic one, since
                     // MiniDownloadHelper can't give us error codes yet
                     view.onPageInformationUpdated(
-                        PageLoadState.PAGE_ERROR, url,
-                        description = "net::ERR_CONNECTION_FAILED")
+                        PageLoadState.PAGE_ERROR,
+                        url,
+                        description = "net::ERR_CONNECTION_FAILED",
+                    )
                 }
                 return@launch
             }
@@ -72,8 +76,13 @@ object BussUtils {
             Log.d(LOG_TAG, parsedHtml)
 
             MainScope().launch {
-                view.loadDataWithBaseURL(realUrl, parsedHtml,
-                    "text/html", "UTF-8", url)
+                view.loadDataWithBaseURL(
+                    realUrl,
+                    parsedHtml,
+                    "text/html",
+                    "UTF-8",
+                    url,
+                )
                 view.onPageInformationUpdated(PageLoadState.PAGE_FINISHED, url)
             }
         }

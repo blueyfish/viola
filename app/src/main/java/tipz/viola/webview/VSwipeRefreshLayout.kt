@@ -14,7 +14,8 @@ import tipz.viola.settings.SettingsKeys
 import tipz.viola.settings.SettingsSharedPreference
 
 class VSwipeRefreshLayout(
-    context: Context, attrs: AttributeSet?
+    context: Context,
+    attrs: AttributeSet?,
 ) : SwipeRefreshLayout(context, attrs) {
     private val LOG_TAG = "VSwipeRefreshLayout"
 
@@ -27,25 +28,26 @@ class VSwipeRefreshLayout(
         doSettingsCheck()
     }
 
-    private fun settingEnabled() = SettingsSharedPreference.instance
-        .getIntBool(SettingsKeys.enableSwipeRefresh)
+    private fun settingEnabled() =
+        SettingsSharedPreference.instance.getIntBool(SettingsKeys.enableSwipeRefresh)
 
     private fun doSettingsCheck() {
-        if (layoutEnabled)
-            isEnabled = settingEnabled()
+        if (layoutEnabled) isEnabled = settingEnabled()
     }
 
     @Override
     override fun setRefreshing(refreshing: Boolean) {
         super.setRefreshing(refreshing)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) return
-        webview.evaluateJavascript("""
+        webview.evaluateJavascript(
+            """
             function _viola_styleHelper(property, checkVal, expectVal) {
                 var propVal = getComputedStyle(document.body).getPropertyValue(property);
                 return propVal != "" && Boolean(propVal == checkVal & expectVal);
             }
             _viola_styleHelper('overflow-y', 'hidden', true) || _viola_styleHelper('overscroll-behavior-y', 'auto', false);
-        """.trimIndent()
+            """
+                .trimIndent()
         ) { value: String ->
             val overscroll = value != "true"
             if (!overscroll) Log.d(LOG_TAG, "Webpage does not want to overscroll.")

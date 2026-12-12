@@ -20,7 +20,7 @@ import tipz.viola.webview.AdServersClient
 
 class AdBlockerSourcePreference(
     private val context: Context,
-    attrs: AttributeSet
+    attrs: AttributeSet,
 ) : Preference(context, attrs) {
     private val settingsPreference = SettingsSharedPreference(context)
 
@@ -47,22 +47,27 @@ class AdBlockerSourcePreference(
             setText(settingsPreference.getString(SettingsKeys.adServerUrls))
         }
 
-        val dialog = MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.pref_ad_blocker_source_title)
-            .setMessage(R.string.pref_ad_blocker_source_message)
-            .setView(view)
-            .setPositiveButton(context.resources.getString(
-                context.getFrameworkIdentifier("date_time_set")), null)
-            .setNeutralButton(R.string.reset, null)
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
+        val dialog =
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.pref_ad_blocker_source_title)
+                .setMessage(R.string.pref_ad_blocker_source_message)
+                .setView(view)
+                .setPositiveButton(
+                    context.resources.getString(context.getFrameworkIdentifier("date_time_set")),
+                    null,
+                )
+                .setNeutralButton(R.string.reset, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create()
 
         dialog.run {
             setOnShowListener {
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                     if (input.text?.trim().toString().isNotEmpty())
-                        settingsPreference.setString(SettingsKeys.adServerUrls,
-                            input.text.toString())
+                        settingsPreference.setString(
+                            SettingsKeys.adServerUrls,
+                            input.text.toString(),
+                        )
                 }
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
                     input.setText(AdServersClient.defaultAdServers)

@@ -22,7 +22,6 @@ import tipz.viola.settings.SettingsKeys
 import tipz.viola.webview.VWebView.Companion.PROGRESS_LOAD_COMPLETED
 import tipz.viola.webview.activity.BaseActivity
 
-
 open class VWebViewActivity(private val volatile: Boolean = false) : BaseActivity() {
     lateinit var swipeRefreshLayout: VSwipeRefreshLayout
     lateinit var webview: VWebView
@@ -70,15 +69,15 @@ open class VWebViewActivity(private val volatile: Boolean = false) : BaseActivit
     }
 
     val mGetNeedLoad =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            result: ActivityResult ->
             doSettingsCheck()
             if (result.data == null) return@registerForActivityResult
 
             // FROM: SettingsActivity
             result.data!!.getStringExtra(SettingsKeys.needLoadUrl)?.let { webview.loadUrl(it) }
 
-            if (result.data!!.getBooleanExtra(SettingsKeys.needReload, false))
-                webview.reload()
+            if (result.data!!.getBooleanExtra(SettingsKeys.needReload, false)) webview.reload()
 
             if (result.data!!.getIntExtra(SettingsKeys.updateAdServers, 0) != 0) {
                 webview.adServersHandler.downloadAdServers {
@@ -88,13 +87,16 @@ open class VWebViewActivity(private val volatile: Boolean = false) : BaseActivit
         }
 
     open fun onUrlUpdated(url: String?) {}
+
     open fun onUrlUpdated(url: String?, position: Int) {}
 
     @Suppress("DEPRECATION")
     @CallSuper
     open fun onTitleUpdated(title: String?) {
-        if (settingsPreference.getIntBool(SettingsKeys.updateRecentsIcon)
-            && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (
+            settingsPreference.getIntBool(SettingsKeys.updateRecentsIcon) &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+        ) {
             val description = TaskDescription(title)
             setTaskDescription(description)
         }
@@ -107,7 +109,10 @@ open class VWebViewActivity(private val volatile: Boolean = false) : BaseActivit
     @Suppress("DEPRECATION")
     @CallSuper
     open fun onFaviconUpdated(icon: Bitmap?) {
-        if (settingsPreference.getIntBool(SettingsKeys.updateRecentsIcon) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (
+            settingsPreference.getIntBool(SettingsKeys.updateRecentsIcon) &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+        ) {
             val description = TaskDescription(webview.title, icon)
             setTaskDescription(description)
         }

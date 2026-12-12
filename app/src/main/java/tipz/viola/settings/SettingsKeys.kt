@@ -105,7 +105,7 @@ object SettingsKeys {
      * Includes all possibly used keys. Comment next to the definition
      * indicates data type.
      */
-    const val needLoadUrl = "needLoadUrl"  /* STRING */
+    const val needLoadUrl = "needLoadUrl" /* STRING */
     const val needReload = "needReload" /* INTEGER */
     const val updateAdServers = "updateAdServers" /* INTEGER */
 }

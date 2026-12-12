@@ -20,6 +20,7 @@ import androidx.core.view.isVisible
 import com.google.android.material.behavior.SwipeDismissBehavior
 import com.google.android.material.snackbar.BaseTransientBottomBar
 import com.google.android.material.snackbar.Snackbar
+import java.util.Locale
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import tipz.viola.R
@@ -30,7 +31,6 @@ import tipz.viola.ext.setStartAligned
 import tipz.viola.settings.SettingsKeys
 import tipz.viola.utils.UrlUtils
 import tipz.viola.webview.VWebViewActivity
-import java.util.Locale
 
 class SuggestionAdapter(private val context: VWebViewActivity) : BaseAdapter(), Filterable {
     private var items = listOf<SuggestItem>()
@@ -55,8 +55,12 @@ class SuggestionAdapter(private val context: VWebViewActivity) : BaseAdapter(), 
         var itemView = convertView
 
         if (convertView == null || convertView !is ConstraintLayout) {
-            binding = TemplateTextSuggestionsBinding.inflate(
-                LayoutInflater.from(context), parent, false)
+            binding =
+                TemplateTextSuggestionsBinding.inflate(
+                    LayoutInflater.from(context),
+                    parent,
+                    false,
+                )
             itemView = binding.root
         } else {
             binding = TemplateTextSuggestionsBinding.bind(itemView)
@@ -95,7 +99,7 @@ class SuggestionAdapter(private val context: VWebViewActivity) : BaseAdapter(), 
                 StyleSpan(Typeface.BOLD),
                 queryTextPos,
                 queryTextPos + query.length,
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
             )
             queryTextPos = lcSuggestion.indexOf(query, queryTextPos + query.length)
         }
@@ -110,19 +114,27 @@ class SuggestionAdapter(private val context: VWebViewActivity) : BaseAdapter(), 
         override fun performFiltering(constraint: CharSequence?): FilterResults {
             val filterResults = FilterResults()
 
-            constraint?.takeUnless { it.isBlank() }?.let {
-                val provider: SuggestionProvider = provider
-                val query = constraint.toString().lowercase(Locale.getDefault()).trim { it <= ' ' }
-                if (!enableFiltering || UrlUtils.isUriSupported(query)
-                    || !context.settingsPreference.getIntBool(SettingsKeys.useSearchSuggestions))
-                    return cancelFiltering()
+            constraint
+                ?.takeUnless { it.isBlank() }
+                ?.let {
+                    val provider: SuggestionProvider = provider
+                    val query =
+                        constraint.toString().lowercase(Locale.getDefault()).trim { it <= ' ' }
+                    if (
+                        !enableFiltering ||
+                            UrlUtils.isUriSupported(query) ||
+                            !context.settingsPreference.getIntBool(
+                                SettingsKeys.useSearchSuggestions
+                            )
+                    )
+                        return cancelFiltering()
 
-                val results = provider.fetchResults(query)
-                filterResults.count = items.size
-                filterResults.values = items
-                queryText = query
-                items = results
-            }
+                    val results = provider.fetchResults(query)
+                    filterResults.count = items.size
+                    filterResults.values = items
+                    queryText = query
+                    items = results
+                }
             return filterResults
         }
 
@@ -141,21 +153,28 @@ class SuggestionAdapter(private val context: VWebViewActivity) : BaseAdapter(), 
     }
 
     private val provider: SuggestionProvider
-        get() = SuggestionProvider(context) { error, throwable ->
-            MainScope().launch {
-                Snackbar.make(
-                    context.webviewContainer,
-                    error, Snackbar.LENGTH_SHORT
-                ).run {
-                    setBehavior(BaseTransientBottomBar.Behavior().apply {
-                        setSwipeDirection(SwipeDismissBehavior.SWIPE_DIRECTION_ANY)
-                    })
-                    setAction(R.string.customactivityoncrash_error_activity_error_details_title) {
-                        context.copyClipboard(throwable.message)
-                    }
-                    setStartAligned()
-                    show()
+        get() =
+            SuggestionProvider(context) { error, throwable ->
+                MainScope().launch {
+                    Snackbar.make(
+                            context.webviewContainer,
+                            error,
+                            Snackbar.LENGTH_SHORT,
+                        )
+                        .run {
+                            setBehavior(
+                                BaseTransientBottomBar.Behavior().apply {
+                                    setSwipeDirection(SwipeDismissBehavior.SWIPE_DIRECTION_ANY)
+                                }
+                            )
+                            setAction(
+                                R.string.customactivityoncrash_error_activity_error_details_title
+                            ) {
+                                context.copyClipboard(throwable.message)
+                            }
+                            setStartAligned()
+                            show()
+                        }
                 }
             }
-        }
 }

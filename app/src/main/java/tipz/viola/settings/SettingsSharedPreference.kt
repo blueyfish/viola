@@ -21,8 +21,7 @@ class SettingsSharedPreference(context: Context) {
     private var preference: SharedPreferences
 
     init {
-        preference =
-            context.getSharedPreferences(CONFIG_DATA_STORE_NAME, Activity.MODE_PRIVATE)!!
+        preference = context.getSharedPreferences(CONFIG_DATA_STORE_NAME, Activity.MODE_PRIVATE)!!
         if (context is Application) settingsInit()
     }
 

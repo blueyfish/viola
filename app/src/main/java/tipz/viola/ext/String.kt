@@ -4,6 +4,7 @@
 package tipz.viola.ext
 
 data class Matcher(val name: String, val action: () -> Unit)
+
 fun String.matchAndExec(c: List<Matcher>): Boolean {
     c.forEach {
         if (this == it.name) {

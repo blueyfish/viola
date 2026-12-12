@@ -45,7 +45,8 @@ class MaterialSwitchPreference(context: Context, attrs: AttributeSet?) :
                     }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> isChecked = !isChecked }
                     .setCancelable(false)
-                    .create().show()
+                    .create()
+                    .show()
             }
             true
         }

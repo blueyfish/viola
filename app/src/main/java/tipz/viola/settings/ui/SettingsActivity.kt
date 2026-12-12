@@ -29,19 +29,20 @@ import tipz.viola.settings.ui.fragment.SearchFragment
 import tipz.viola.settings.ui.fragment.WebFeaturesFragment
 import tipz.viola.webview.activity.BaseActivity
 
-
 class SettingsActivity : BaseActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private val needLoad = Intent()
 
     private class TitleUpdater : FragmentManager.FragmentLifecycleCallbacks() {
         override fun onFragmentStarted(fm: FragmentManager, f: Fragment) {
-            val settingsFragment = try {
-                f as ExtPreferenceFragment
-            } catch (_: Exception) {
-                return
-            }
-            (f.activity as SettingsActivity).supportActionBar?.title = settingsFragment.getPreferenceTitle()
+            val settingsFragment =
+                try {
+                    f as ExtPreferenceFragment
+                } catch (_: Exception) {
+                    return
+                }
+            (f.activity as SettingsActivity).supportActionBar?.title =
+                settingsFragment.getPreferenceTitle()
         }
     }
 
@@ -81,15 +82,21 @@ class SettingsActivity : BaseActivity() {
         // Setup fragments
         supportFragmentManager.registerFragmentLifecycleCallbacks(TitleUpdater(), false)
         if (savedInstanceState == null) {
-            val fragment = getPreferenceScreen(
-                intent.getIntExtra(EXTRA_INITIAL_PREF_SCREEN, R.xml.preference_settings_main)
-            ) ?: MainFragment()
-            supportFragmentManager.beginTransaction()
+            val fragment =
+                getPreferenceScreen(
+                    intent.getIntExtra(EXTRA_INITIAL_PREF_SCREEN, R.xml.preference_settings_main)
+                ) ?: MainFragment()
+            supportFragmentManager
+                .beginTransaction()
                 .setCustomAnimations(
-                    R.anim.shared_x_axis_open_enter, R.anim.shared_x_axis_open_exit,
-                    R.anim.shared_x_axis_close_enter, R.anim.shared_x_axis_close_exit)
+                    R.anim.shared_x_axis_open_enter,
+                    R.anim.shared_x_axis_open_exit,
+                    R.anim.shared_x_axis_close_enter,
+                    R.anim.shared_x_axis_close_exit,
+                )
                 .replace(R.id.list_container, fragment)
-                .addToBackStack(null).commit()
+                .addToBackStack(null)
+                .commit()
         }
     }
 
@@ -97,7 +104,6 @@ class SettingsActivity : BaseActivity() {
         super.onSaveInstanceState(savedInstanceState)
         savedInstanceState.putString(BUNDLE_ACTION_BAR_TITLE, supportActionBar?.title.toString())
     }
-
 
     private fun getPreferenceScreen(@XmlRes screen: Int): ExtPreferenceFragment? =
         when (screen) {
@@ -115,12 +121,17 @@ class SettingsActivity : BaseActivity() {
 
     fun openScreen(@XmlRes screen: Int): ExtPreferenceFragment? {
         val fragment = getPreferenceScreen(screen) ?: return null
-        supportFragmentManager.beginTransaction()
+        supportFragmentManager
+            .beginTransaction()
             .setCustomAnimations(
-                R.anim.shared_x_axis_open_enter, R.anim.shared_x_axis_open_exit,
-                R.anim.shared_x_axis_close_enter, R.anim.shared_x_axis_close_exit)
+                R.anim.shared_x_axis_open_enter,
+                R.anim.shared_x_axis_open_exit,
+                R.anim.shared_x_axis_close_enter,
+                R.anim.shared_x_axis_close_exit,
+            )
             .replace(R.id.list_container, fragment)
-            .addToBackStack(null).commit()
+            .addToBackStack(null)
+            .commit()
         return fragment
     }
 

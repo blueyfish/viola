@@ -58,19 +58,22 @@ class MainFragment : ExtPreferenceFragment(R.string.settings_title) {
             val service = UpdateService(settingsActivity)
             val status = MutableLiveData<Status>()
 
-            status.observe(settingsActivity, Observer {
-                // Handle all other cases
-                if (it != Status.SUCCESS) {
-                    settingsActivity.showMessage(
-                        when (it) {
-                            Status.LATEST_VERSION -> R.string.toast_version_latest
-                            Status.NO_NETWORK -> R.string.toast_network_unavailable
-                            else -> R.string.update_download_failed
-                        }
-                    )
-                    return@Observer
-                }
-            })
+            status.observe(
+                settingsActivity,
+                Observer {
+                    // Handle all other cases
+                    if (it != Status.SUCCESS) {
+                        settingsActivity.showMessage(
+                            when (it) {
+                                Status.LATEST_VERSION -> R.string.toast_version_latest
+                                Status.NO_NETWORK -> R.string.toast_network_unavailable
+                                else -> R.string.update_download_failed
+                            }
+                        )
+                        return@Observer
+                    }
+                },
+            )
 
             // Start fetching update
             CoroutineScope(Dispatchers.IO).launch {
@@ -97,14 +100,14 @@ class MainFragment : ExtPreferenceFragment(R.string.settings_title) {
 
         // Perform checks for update channel
         val identifier = mutableListOf<String>()
-        UpdateService(settingsActivity)
-            .getAvailableUpdateChannels().first?.forEach {
-                identifier.add(it.identifier)
-            }
+        UpdateService(settingsActivity).getAvailableUpdateChannels().first?.forEach {
+            identifier.add(it.identifier)
+        }
 
-        findPreference<Preference>(PREF_CHECK_FOR_UPDATES)?.isEnabled =
-            identifier.any { it == settingsPreference.getString(SettingsKeys.updateChannelName)
-                    || it == BuildConfig.VERSION_BUILD_TYPE }
+        findPreference<Preference>(PREF_CHECK_FOR_UPDATES)?.isEnabled = identifier.any {
+            it == settingsPreference.getString(SettingsKeys.updateChannelName) ||
+                it == BuildConfig.VERSION_BUILD_TYPE
+        }
     }
 
     companion object {

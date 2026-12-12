@@ -10,6 +10,7 @@ import tipz.viola.settings.SettingsSharedPreference
 abstract class Migration(private val minLevel: Int) {
     abstract val keyPairsUpdate: Array<Pair<String, Any>>
     abstract val keysRemoval: Array<String>
+
     abstract fun process(pref: SettingsSharedPreference)
 
     companion object {
@@ -19,8 +20,10 @@ abstract class Migration(private val minLevel: Int) {
             val currentProto = pref.getInt(SettingsKeys.protocolVersion)
             val currentProtoFinal = pref.getIntBool(SettingsKeys.protocolVersionFinal)
 
-            if (currentProto > migration.minLevel + 1
-                || (currentProto == migration.minLevel + 1 && currentProtoFinal))
+            if (
+                currentProto > migration.minLevel + 1 ||
+                    (currentProto == migration.minLevel + 1 && currentProtoFinal)
+            )
                 return
 
             migration.minLevel.let {
@@ -28,15 +31,11 @@ abstract class Migration(private val minLevel: Int) {
             }
 
             migration.keyPairsUpdate.forEach {
-                if (pref.contains(it.first))
-                    return@forEach
+                if (pref.contains(it.first)) return@forEach
 
-                if (it.second is String)
-                    pref.setString(it.first, it.second as String)
-                else if (it.second is Int)
-                    pref.setInt(it.first, it.second as Int)
-                else
-                    Log.w(LOG_TAG, "Invalid key pair format")
+                if (it.second is String) pref.setString(it.first, it.second as String)
+                else if (it.second is Int) pref.setInt(it.first, it.second as Int)
+                else Log.w(LOG_TAG, "Invalid key pair format")
             }
 
             migration.process(pref)

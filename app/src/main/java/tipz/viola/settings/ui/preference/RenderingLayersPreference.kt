@@ -12,7 +12,7 @@ import tipz.viola.settings.SettingsSharedPreference
 
 class RenderingLayersPreference(
     private val context: Context,
-    attrs: AttributeSet
+    attrs: AttributeSet,
 ) : Preference(context, attrs) {
     private val settingsPreference = SettingsSharedPreference(context)
 
@@ -20,14 +20,15 @@ class RenderingLayersPreference(
         setTitle(R.string.pref_rendering_layers_title)
         setSummary(R.string.pref_rendering_layers_summary)
         setOnPreferenceClickListener {
-            val listPickerObject = ListPickerAlertDialog.ListPickerObject().apply {
-                displayList = arrayOf("LAYER_TYPE_NONE", "LAYER_TYPE_SOFTWARE", "LAYER_TYPE_HARDWARE")
-                idPreference = SettingsKeys.renderingLayers
-                dialogTitleResId = R.string.pref_rendering_layers_title
-            }
+            val listPickerObject =
+                ListPickerAlertDialog.ListPickerObject().apply {
+                    displayList =
+                        arrayOf("LAYER_TYPE_NONE", "LAYER_TYPE_SOFTWARE", "LAYER_TYPE_HARDWARE")
+                    idPreference = SettingsKeys.renderingLayers
+                    dialogTitleResId = R.string.pref_rendering_layers_title
+                }
 
-            ListPickerAlertDialog(context, settingsPreference, listPickerObject)
-                .create().show()
+            ListPickerAlertDialog(context, settingsPreference, listPickerObject).create().show()
             true
         }
     }

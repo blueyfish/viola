@@ -10,8 +10,10 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 
-class SwipeController(private val direction: Int,
-                      private val callback: () -> Any) : View.OnTouchListener {
+class SwipeController(
+    private val direction: Int,
+    private val callback: () -> Any,
+) : View.OnTouchListener {
     private val LOG_TAG = "SwipeController"
 
     /* Initial position */
@@ -32,18 +34,19 @@ class SwipeController(private val direction: Int,
     private fun onTrackingEnd(v: View) {
         Log.d(LOG_TAG, "onTrackingEnd(): x2=$x2, y1=$y2")
 
-        val triggered: Boolean = when (direction) {
-            DIRECTION_SWIPE_UP -> {
-                (y1 - y2) > swipeThreshold
+        val triggered: Boolean =
+            when (direction) {
+                DIRECTION_SWIPE_UP -> {
+                    (y1 - y2) > swipeThreshold
+                }
+                DIRECTION_SWIPE_DOWN -> {
+                    (y2 - y1) > swipeThreshold
+                }
+                else -> {
+                    Log.d(LOG_TAG, "onTrackingEnd(): Invalid direction=$direction")
+                    false
+                }
             }
-            DIRECTION_SWIPE_DOWN -> {
-                (y2 - y1) > swipeThreshold
-            }
-            else -> {
-                Log.d(LOG_TAG, "onTrackingEnd(): Invalid direction=$direction")
-                false
-            }
-        }
 
         if (triggered) {
             callback()

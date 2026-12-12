@@ -22,12 +22,13 @@ import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import java.io.File
 import tipz.viola.BuildConfig
 import tipz.viola.LauncherActivity
 import tipz.viola.R
-import java.io.File
 
 fun Context.dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
+
 fun Context.pxToDp(px: Int): Int = (px / resources.displayMetrics.density).toInt()
 
 fun Context.shareUrl(url: String?): Boolean {
@@ -81,17 +82,17 @@ fun Context.isOnline(): Boolean =
 
 @ColorInt
 fun Context.getOnSurfaceColor(): Int {
-    val attrs = theme.obtainStyledAttributes(
-        intArrayOf(com.google.android.material.R.attr.colorOnSurface)
-    )
+    val attrs =
+        theme.obtainStyledAttributes(intArrayOf(com.google.android.material.R.attr.colorOnSurface))
     return attrs.getColor(0, 0)
 }
 
 @Dimension
 fun Context.getMinTouchTargetSize(): Int {
-    val attrs = theme.obtainStyledAttributes(
-        intArrayOf(com.google.android.material.R.attr.minTouchTargetSize)
-    )
+    val attrs =
+        theme.obtainStyledAttributes(
+            intArrayOf(com.google.android.material.R.attr.minTouchTargetSize)
+        )
     return attrs.getDimensionPixelSize(0, 0)
 }
 
@@ -107,7 +108,7 @@ fun Context.getFrameworkIdentifier(name: String): Int =
 
 fun Context.isDarkMode(): Boolean {
     return resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-            Configuration.UI_MODE_NIGHT_YES
+        Configuration.UI_MODE_NIGHT_YES
 }
 
 fun Context.uriFromFile(file: File): Uri {
@@ -117,9 +118,10 @@ fun Context.uriFromFile(file: File): Uri {
 }
 
 fun Context.restartApplication() {
-    val intent = Intent(this, LauncherActivity::class.java)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        .addCategory(Intent.CATEGORY_LAUNCHER)
+    val intent =
+        Intent(this, LauncherActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .addCategory(Intent.CATEGORY_LAUNCHER)
     startActivity(intent)
     Runtime.getRuntime().exit(0)
 }

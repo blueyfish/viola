@@ -17,11 +17,12 @@ open class MaterialPreferenceDialogFragmentCompat(
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         whichButtonClicked = DialogInterface.BUTTON_NEGATIVE
-        val builder = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(preference.dialogTitle)
-            .setIcon(preference.dialogIcon)
-            .setPositiveButton(preference.positiveButtonText, this)
-            .setNegativeButton(preference.negativeButtonText, this)
+        val builder =
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(preference.dialogTitle)
+                .setIcon(preference.dialogIcon)
+                .setPositiveButton(preference.positiveButtonText, this)
+                .setNegativeButton(preference.negativeButtonText, this)
         val contentView = onCreateDialogView(requireContext())
         if (contentView != null) {
             onBindDialogView(contentView)
@@ -53,7 +54,7 @@ open class MaterialPreferenceDialogFragmentCompat(
     companion object {
         fun newInstance(
             key: String?,
-            materialPreferenceDialogListener: MaterialDialogPreferenceListener
+            materialPreferenceDialogListener: MaterialDialogPreferenceListener,
         ): MaterialPreferenceDialogFragmentCompat {
             val fragment = MaterialPreferenceDialogFragmentCompat(materialPreferenceDialogListener)
             val b = Bundle(1)

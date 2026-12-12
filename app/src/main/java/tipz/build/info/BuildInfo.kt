@@ -76,7 +76,7 @@ open class BuildInfo {
      */
     val productBuildTimestamp: Long = BuildConfig.VERSION_BUILD_TIMESTAMP
 
-    fun getProductBuildTag() : String {
+    fun getProductBuildTag(): String {
         val buildTagBuffer = StringBuffer()
 
         // Product version
@@ -109,7 +109,7 @@ open class BuildInfo {
         buildTagBuffer.append(
             TimeUtils.formatEpochMillis(
                 epochMillis = productBuildTimestamp,
-                formatStyle = "yyMMdd-HHmm"
+                formatStyle = "yyMMdd-HHmm",
             )
         )
 

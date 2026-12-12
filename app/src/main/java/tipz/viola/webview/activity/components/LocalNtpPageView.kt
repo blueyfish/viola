@@ -18,9 +18,9 @@ import tipz.viola.ext.dpToPx
 import tipz.viola.webview.activity.BrowserActivity
 import tipz.viola.widget.makeViolaBanner
 
-
 class LocalNtpPageView(
-    context: Context, attrs: AttributeSet?
+    context: Context,
+    attrs: AttributeSet?,
 ) : ConstraintLayout(context, attrs) {
     private lateinit var addressBar: AddressBarView
     private lateinit var realSearchBar: MaterialAutoCompleteTextView
@@ -35,26 +35,29 @@ class LocalNtpPageView(
         addView(appBannerCard)
 
         // Create fake search bar
-        fakeSearchBar = AppCompatAutoCompleteTextView(context).apply {
-            id = R.id.fake_search_bar
-            layoutParams = LayoutParams(0, 0)
-            setPadding(
-                context.dpToPx(28), 0,
-                context.dpToPx(28), 0
-            )
-            setHint(R.string.address_bar_hint)
-            setBackgroundResource(R.drawable.round_corner_elevated)
-            isSingleLine = true
-            ellipsize = TextUtils.TruncateAt.END
-            inputType = InputType.TYPE_NULL
-            onFocusChangeListener = OnFocusChangeListener { _, hasFocus ->
-                if (hasFocus) {
-                    updateVisibility(visible = false, overrideCallback = true)
-                    realSearchBar.requestFocus()
-                    imm.showSoftInput(realSearchBar, InputMethodManager.SHOW_IMPLICIT)
+        fakeSearchBar =
+            AppCompatAutoCompleteTextView(context).apply {
+                id = R.id.fake_search_bar
+                layoutParams = LayoutParams(0, 0)
+                setPadding(
+                    context.dpToPx(28),
+                    0,
+                    context.dpToPx(28),
+                    0,
+                )
+                setHint(R.string.address_bar_hint)
+                setBackgroundResource(R.drawable.round_corner_elevated)
+                isSingleLine = true
+                ellipsize = TextUtils.TruncateAt.END
+                inputType = InputType.TYPE_NULL
+                onFocusChangeListener = OnFocusChangeListener { _, hasFocus ->
+                    if (hasFocus) {
+                        updateVisibility(visible = false, overrideCallback = true)
+                        realSearchBar.requestFocus()
+                        imm.showSoftInput(realSearchBar, InputMethodManager.SHOW_IMPLICIT)
+                    }
                 }
             }
-        }
         addView(fakeSearchBar)
 
         // Wire up layouts
@@ -70,8 +73,13 @@ class LocalNtpPageView(
 
             // Fake search bar
             fakeSearchBar.id.let {
-                connect(it, ConstraintSet.TOP, appBannerCard.id, ConstraintSet.BOTTOM,
-                    context.dpToPx(36))
+                connect(
+                    it,
+                    ConstraintSet.TOP,
+                    appBannerCard.id,
+                    ConstraintSet.BOTTOM,
+                    context.dpToPx(36),
+                )
                 connect(it, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM)
                 centerHorizontally(it, ConstraintSet.PARENT_ID)
                 constrainHeight(it, context.dpToPx(52))
@@ -96,9 +104,10 @@ class LocalNtpPageView(
     fun updateVisibility(visible: Boolean, overrideCallback: Boolean = false) {
         (if (visible) GONE else VISIBLE).let { vis ->
             if (involvedView.isEmpty()) addressBar.visibility = vis
-            else involvedView.forEach {
-                if (overrideCallback || it.isEnabledCallback()) it.view.visibility = vis
-            }
+            else
+                involvedView.forEach {
+                    if (overrideCallback || it.isEnabledCallback()) it.view.visibility = vis
+                }
         }
         fakeSearchBar.visibility = if (visible) VISIBLE else GONE
     }

@@ -10,6 +10,8 @@ import android.text.method.LinkMovementMethod
 import android.util.Log
 import android.widget.TextView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.io.File
+import java.net.URLDecoder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -25,8 +27,6 @@ import tipz.viola.download.providers.InternalDownloadProvider
 import tipz.viola.settings.SettingsKeys
 import tipz.viola.settings.SettingsSharedPreference
 import tipz.viola.webview.VWebView
-import java.io.File
-import java.net.URLDecoder
 
 class DownloadClient(private val context: Application) {
     private val LOG_TAG = "DownloadClient"
@@ -39,13 +39,16 @@ class DownloadClient(private val context: Application) {
     var drohaClient: DrohaClient = DrohaClient(context)
     private var currentTaskId = 0
 
-    fun defaultDownloadPath() = settingsPreference.getString(SettingsKeys.downloadLocationDefault).let {
-        if (File(it).exists()) it else defaultInitialDownloadPath
-    }
+    fun defaultDownloadPath() =
+        settingsPreference.getString(SettingsKeys.downloadLocationDefault).let {
+            if (File(it).exists()) it else defaultInitialDownloadPath
+        }
 
     /* Private methods */
-    private fun isProviderCapable(downloadObject: Droha,
-                                  capabilities: List<DownloadCapabilities>) : Boolean {
+    private fun isProviderCapable(
+        downloadObject: Droha,
+        capabilities: List<DownloadCapabilities>,
+    ): Boolean {
         return capabilities.any { downloadObject.compareUriProtocol(it.value) }
     }
 
@@ -62,20 +65,26 @@ class DownloadClient(private val context: Application) {
             it.uriString = URLDecoder.decode(it.uriString, "UTF-8")
 
             // Match download provider
-            val provider : DownloadProvider = when (it.downloadMode) {
-                DownloadMode.AUTO_DOWNLOAD_PROVIDER -> { // TODO: Move auto detection to UI
-                    var retProvider: DownloadProvider? = null
-                    DownloadProvider.getPreferredDownloadProvider(context).forEach { itProvider ->
-                        if (isProviderCapable(it, itProvider.capabilities)) retProvider = itProvider
+            val provider: DownloadProvider =
+                when (it.downloadMode) {
+                    DownloadMode.AUTO_DOWNLOAD_PROVIDER -> { // TODO: Move auto detection to UI
+                        var retProvider: DownloadProvider? = null
+                        DownloadProvider.getPreferredDownloadProvider(context).forEach { itProvider
+                            ->
+                            if (isProviderCapable(it, itProvider.capabilities))
+                                retProvider = itProvider
+                        }
+                        retProvider // Return
                     }
-                    retProvider // Return
-                }
-                DownloadMode.ANDROID_DOWNLOAD_PROVIDER -> AndroidDownloadProvider(context)
-                DownloadMode.INTERNAL_DOWNLOAD_PROVIDER -> InternalDownloadProvider(context)
-                DownloadMode.EXTERNAL_DOWNLOAD_PROVIDER -> ExternalDownloadProvider(context)
-                else -> null
-            } ?: return@forEach
-            Log.i(LOG_TAG, "id=${it.taskId}: DownloadProvider found, provider=${provider.javaClass.name}")
+                    DownloadMode.ANDROID_DOWNLOAD_PROVIDER -> AndroidDownloadProvider(context)
+                    DownloadMode.INTERNAL_DOWNLOAD_PROVIDER -> InternalDownloadProvider(context)
+                    DownloadMode.EXTERNAL_DOWNLOAD_PROVIDER -> ExternalDownloadProvider(context)
+                    else -> null
+                } ?: return@forEach
+            Log.i(
+                LOG_TAG,
+                "id=${it.taskId}: DownloadProvider found, provider=${provider.javaClass.name}",
+            )
 
             // Set-up for download provider
             it.vWebView = vWebView
@@ -93,26 +102,33 @@ class DownloadClient(private val context: Application) {
             if (it.showDialog) {
                 val supportExternalDownload =
                     listOf(
-                        AndroidDownloadProvider::class.java, ExternalDownloadProvider::class.java
-                    ).any { cls -> cls == provider.javaClass }
+                            AndroidDownloadProvider::class.java,
+                            ExternalDownloadProvider::class.java,
+                        )
+                        .any { cls -> cls == provider.javaClass }
                 withContext(Dispatchers.Main) {
-                    val dialog = MaterialAlertDialogBuilder(ActivityManager.instance.currentActivity!!)
-                        .setTitle(string.downloads_dialog_title)
-                        .setMessage(Html.fromHtml(context.getString(
-                            // Check for duplication
-                            if (File(defaultDownloadPath(), it.filename!!).exists())
-                                string.downloads_dialog_duplicated_message
-                            else string.downloads_dialog_message,
-                            if (supportExternalDownload)
-                                "<b><a href=\"${it.uriString}\">${it.filename}</a></b>"
-                            else "<b>${it.filename}</b>"
-                        )))
-                        .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
-                            downloadActions()
-                            it.dialogPositiveButtonClickListener()
-                        }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .create()
+                    val dialog =
+                        MaterialAlertDialogBuilder(ActivityManager.instance.currentActivity!!)
+                            .setTitle(string.downloads_dialog_title)
+                            .setMessage(
+                                Html.fromHtml(
+                                    context.getString(
+                                        // Check for duplication
+                                        if (File(defaultDownloadPath(), it.filename!!).exists())
+                                            string.downloads_dialog_duplicated_message
+                                        else string.downloads_dialog_message,
+                                        if (supportExternalDownload)
+                                            "<b><a href=\"${it.uriString}\">${it.filename}</a></b>"
+                                        else "<b>${it.filename}</b>",
+                                    )
+                                )
+                            )
+                            .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
+                                downloadActions()
+                                it.dialogPositiveButtonClickListener()
+                            }
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .create()
                     dialog.show()
                     dialog.findViewById<TextView>(android.R.id.message)!!.run {
                         isClickable = true

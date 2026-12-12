@@ -19,6 +19,7 @@ import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.webkit.WebViewClientCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.io.ByteArrayInputStream
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import tipz.viola.R
@@ -27,11 +28,11 @@ import tipz.viola.settings.SettingsKeys
 import tipz.viola.utils.UrlUtils
 import tipz.viola.webview.VWebView.PageLoadState
 import tipz.viola.webview.activity.BrowserActivity
-import java.io.ByteArrayInputStream
 
 open class VWebViewClient(
-    private val activity: VWebViewActivity, private val vWebView: VWebView,
-    private val adServersHandler: AdServersClient
+    private val activity: VWebViewActivity,
+    private val vWebView: VWebView,
+    private val adServersHandler: AdServersClient,
 ) : WebViewClientCompat() {
     private val LOG_TAG = "VWebViewClient"
 
@@ -58,7 +59,10 @@ open class VWebViewClient(
 
     @Deprecated("Deprecated in Java")
     override fun onReceivedError(
-        view: WebView, errorCode: Int, description: String, failingUrl: String
+        view: WebView,
+        errorCode: Int,
+        description: String,
+        failingUrl: String,
     ) {
         if (description.contains("ERR_SSL_PROTOCOL_ERROR")) {
             MaterialAlertDialogBuilder(activity)
@@ -66,18 +70,25 @@ open class VWebViewClient(
                 .setMessage(
                     activity.resources.getString(
                         R.string.dialog_ssl_failed_handshake_title,
-                        activity.resources.getString(R.string.pref_enforce_https_title)
+                        activity.resources.getString(R.string.pref_enforce_https_title),
                     )
                 )
                 .setPositiveButton(android.R.string.ok, null)
-                .create().show()
+                .create()
+                .show()
         }
-        vWebView.onPageInformationUpdated(PageLoadState.PAGE_ERROR, failingUrl, description = description)
+        vWebView.onPageInformationUpdated(
+            PageLoadState.PAGE_ERROR,
+            failingUrl,
+            description = description,
+        )
     }
 
     override fun onReceivedHttpAuthRequest(
-        view: WebView, handler: HttpAuthHandler,
-        host: String, realm: String
+        view: WebView,
+        handler: HttpAuthHandler,
+        host: String,
+        realm: String,
     ) {
         val binding: DialogAuthBinding = DialogAuthBinding.inflate(LayoutInflater.from(activity))
         val editView = binding.root
@@ -92,30 +103,37 @@ open class VWebViewClient(
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 handler.proceed(usernameEditText.text.toString(), passwordEditText.text.toString())
             }
-            .setNegativeButton(android.R.string.cancel, { _, _ ->
-                handler.cancel()
-            })
-            .create().show()
+            .setNegativeButton(
+                android.R.string.cancel,
+                { _, _ ->
+                    handler.cancel()
+                },
+            )
+            .create()
+            .show()
     }
 
     private fun getSslDialog(error: Int): MaterialAlertDialogBuilder {
         val dialog = MaterialAlertDialogBuilder(activity)
-        @StringRes val stringResId = when (error) {
-            SslError.SSL_DATE_INVALID -> R.string.ssl_certificate_date_invalid
-            SslError.SSL_INVALID -> R.string.ssl_certificate_invalid
-            SslError.SSL_EXPIRED -> R.string.ssl_certificate_expired
-            SslError.SSL_IDMISMATCH -> R.string.ssl_certificate_idmismatch
-            SslError.SSL_NOTYETVALID -> R.string.ssl_certificate_notyetvalid
-            SslError.SSL_UNTRUSTED -> R.string.ssl_certificate_untrusted
-            ERROR_FAILED_SSL_HANDSHAKE -> R.string.dialog_ssl_failed_handshake_title
-            else -> R.string.ssl_certificate_unknown
-        }
+        @StringRes
+        val stringResId =
+            when (error) {
+                SslError.SSL_DATE_INVALID -> R.string.ssl_certificate_date_invalid
+                SslError.SSL_INVALID -> R.string.ssl_certificate_invalid
+                SslError.SSL_EXPIRED -> R.string.ssl_certificate_expired
+                SslError.SSL_IDMISMATCH -> R.string.ssl_certificate_idmismatch
+                SslError.SSL_NOTYETVALID -> R.string.ssl_certificate_notyetvalid
+                SslError.SSL_UNTRUSTED -> R.string.ssl_certificate_untrusted
+                ERROR_FAILED_SSL_HANDSHAKE -> R.string.dialog_ssl_failed_handshake_title
+                else -> R.string.ssl_certificate_unknown
+            }
 
-        dialog.setTitle(R.string.ssl_certificate_error_dialog_title)
+        dialog
+            .setTitle(R.string.ssl_certificate_error_dialog_title)
             .setMessage(
                 activity.resources.getString(
                     R.string.ssl_certificate_error_dialog_message,
-                    activity.resources.getString(stringResId)
+                    activity.resources.getString(stringResId),
                 )
             )
         return dialog
@@ -135,7 +153,8 @@ open class VWebViewClient(
                         }
                     }
                     .setNegativeButton(android.R.string.cancel, null)
-                    .create().show()
+                    .create()
+                    .show()
             }
             return true
         }
@@ -159,7 +178,8 @@ open class VWebViewClient(
             if (settingsPreference.getIntBool(SettingsKeys.sendReferer))
                 view.url?.toUri()?.let { currentUri ->
                     if (currentUri.scheme != null && currentUri.host != null)
-                        vWebView.requestHeaders["Referer"] = "${currentUri.scheme}://${currentUri.host}"
+                        vWebView.requestHeaders["Referer"] =
+                            "${currentUri.scheme}://${currentUri.host}"
                 }
 
             vWebView.loadUrl(url)
@@ -181,7 +201,8 @@ open class VWebViewClient(
             .setNegativeButton(android.R.string.cancel) { _, _ ->
                 handler.cancel()
             }
-            .create().show()
+            .create()
+            .show()
     }
 
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
@@ -198,8 +219,9 @@ open class VWebViewClient(
             }
             if (adServersHandler.isAd(url))
                 return WebResourceResponse(
-                    "text/plain", "utf-8",
-                    ByteArrayInputStream("".toByteArray())
+                    "text/plain",
+                    "utf-8",
+                    ByteArrayInputStream("".toByteArray()),
                 )
         }
 

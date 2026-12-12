@@ -9,19 +9,29 @@ import tipz.viola.settings.SettingsSharedPreference
 
 class HistoryClient(private val context: Context) {
     enum class UpdateHistoryState {
-        STATE_DISABLED, STATE_DISABLED_DUPLICATED, STATE_WAIT_TASK, STATE_PENDING_COMMIT, STATE_COMMITTED
+        STATE_DISABLED,
+        STATE_DISABLED_DUPLICATED,
+        STATE_WAIT_TASK,
+        STATE_PENDING_COMMIT,
+        STATE_COMMITTED,
     }
 
     val dao: BrohaDao
         // if the INSTANCE is not null, then return it,
         // if it is, then create the DAO
-        get() = INSTANCE ?: synchronized(this) {
-            val instance = BrohaDatabase.getDatabase(
-                context, "history").brohaDao()
-            INSTANCE = instance
-            // return instance
-            instance
-        }
+        get() =
+            INSTANCE
+                ?: synchronized(this) {
+                    val instance =
+                        BrohaDatabase.getDatabase(
+                                context,
+                                "history",
+                            )
+                            .brohaDao()
+                    INSTANCE = instance
+                    // return instance
+                    instance
+                }
 
     init {
         val settingsPreference = SettingsSharedPreference.instance
@@ -35,7 +45,6 @@ class HistoryClient(private val context: Context) {
 
         // Singleton prevents multiple instances of DAO opening at the
         // same time.
-        @Volatile
-        private var INSTANCE: BrohaDao? = null
+        @Volatile private var INSTANCE: BrohaDao? = null
     }
 }

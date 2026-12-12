@@ -9,13 +9,13 @@ import android.os.Build
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity.ACTIVITY_SERVICE
 import androidx.preference.Preference
+import java.io.IOException
 import tipz.viola.R
 import tipz.viola.ext.showMessage
 import tipz.viola.settings.SettingsKeys
 import tipz.viola.settings.ui.preference.MaterialDialogPreference
 import tipz.viola.settings.ui.preference.MaterialPreferenceDialogFragmentCompat.MaterialDialogPreferenceListener
 import tipz.viola.webview.VWebStorage
-import java.io.IOException
 
 class PrivacySecurityFragment : ExtPreferenceFragment(R.string.pref_main_privacy_security) {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -29,7 +29,8 @@ class PrivacySecurityFragment : ExtPreferenceFragment(R.string.pref_main_privacy
             true
         }
 
-        findPreference<MaterialDialogPreference>(PREF_CLEAR_BROWSING_DATA)?.materialDialogPreferenceListener =
+        findPreference<MaterialDialogPreference>(PREF_CLEAR_BROWSING_DATA)
+            ?.materialDialogPreferenceListener =
             object : MaterialDialogPreferenceListener {
                 override fun onDialogClosed(positiveResult: Boolean) {
                     if (!positiveResult) return
@@ -39,14 +40,15 @@ class PrivacySecurityFragment : ExtPreferenceFragment(R.string.pref_main_privacy
                 }
             }
 
-        findPreference<MaterialDialogPreference>(PREF_RESET_TO_DEFAULT)?.materialDialogPreferenceListener =
+        findPreference<MaterialDialogPreference>(PREF_RESET_TO_DEFAULT)
+            ?.materialDialogPreferenceListener =
             object : MaterialDialogPreferenceListener {
                 override fun onDialogClosed(positiveResult: Boolean) {
                     if (!positiveResult) return
                     settingsActivity.showMessage(R.string.toast_reset_complete)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-                        (settingsActivity.getSystemService(ACTIVITY_SERVICE)
-                                as ActivityManager).clearApplicationUserData()
+                        (settingsActivity.getSystemService(ACTIVITY_SERVICE) as ActivityManager)
+                            .clearApplicationUserData()
                     } else {
                         val packageName = settingsActivity.packageName
                         val runtime = Runtime.getRuntime()

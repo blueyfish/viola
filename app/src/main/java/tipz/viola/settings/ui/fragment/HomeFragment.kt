@@ -16,29 +16,34 @@ class HomeFragment : ExtPreferenceFragment(R.string.pref_main_home) {
         setPreferencesFromResource(R.xml.preference_settings_home, rootKey)
 
         val homePageNameList = SearchEngineEntries.getEngineNameList(HOMEPAGE)
-        val homePageDisplayList = SearchEngineEntries.getEngineDisplayList(requireContext(), HOMEPAGE)
+        val homePageDisplayList =
+            SearchEngineEntries.getEngineDisplayList(requireContext(), HOMEPAGE)
         findPreference<Preference>(PREF_HOMEPAGE)?.run {
             setOnPreferenceClickListener {
-                val listPickerObject = ListPickerAlertDialog.ListPickerObject().apply {
-                    preference = it
-                    nameList = homePageNameList
-                    displayList = homePageDisplayList
-                    namePreference = SettingsKeys.homePageName
-                    nameToIdFunction = { name -> homePageNameList.indexOfFirst { it == name } }
-                    stringPreference = SettingsKeys.homePageCustomUrl
-                    dialogTitleResId = R.string.homepage
-                    dialogCustomMessageResId = R.string.homepage_dialog_custom_message
-                    customIndexEnabled = true
-                    customIndex = homePageNameList.size - 1
-                }
+                val listPickerObject =
+                    ListPickerAlertDialog.ListPickerObject().apply {
+                        preference = it
+                        nameList = homePageNameList
+                        displayList = homePageDisplayList
+                        namePreference = SettingsKeys.homePageName
+                        nameToIdFunction = { name -> homePageNameList.indexOfFirst { it == name } }
+                        stringPreference = SettingsKeys.homePageCustomUrl
+                        dialogTitleResId = R.string.homepage
+                        dialogCustomMessageResId = R.string.homepage_dialog_custom_message
+                        customIndexEnabled = true
+                        customIndex = homePageNameList.size - 1
+                    }
 
                 ListPickerAlertDialog(settingsActivity, settingsPreference, listPickerObject)
-                    .create().show()
+                    .create()
+                    .show()
                 true
             }
-            summary = homePageDisplayList[homePageNameList.indexOfFirst {
-                it == settingsPreference.getString(SettingsKeys.homePageName)
-            }]
+            summary =
+                homePageDisplayList[
+                    homePageNameList.indexOfFirst {
+                        it == settingsPreference.getString(SettingsKeys.homePageName)
+                    }]
         }
     }
 

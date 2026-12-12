@@ -9,7 +9,7 @@ enum class DownloadCapabilities(val value: String) {
     PROTOCOL_FILE("file"), /* file */
     PROTOCOL_FTP("ftp"), /* ftp */
     PROTOCOL_DATA("data"), /* data */
-    PROTOCOL_BLOB("blob");  /* blob */
+    PROTOCOL_BLOB("blob"); /* blob */
 
     /* Helper functions */
     companion object {

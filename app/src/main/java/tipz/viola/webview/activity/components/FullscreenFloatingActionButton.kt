@@ -18,7 +18,8 @@ import tipz.viola.webview.activity.BrowserActivity
 import tipz.viola.widget.FadeOrchestrator
 
 class FullscreenFloatingActionButton(
-    context: Context, attrs: AttributeSet?
+    context: Context,
+    attrs: AttributeSet?,
 ) : FloatingActionButton(context, attrs) {
     lateinit var activity: BrowserActivity
     var hiddenViews: MutableList<BrowserActivity.ViewVisibility> = mutableListOf()
@@ -59,13 +60,15 @@ class FullscreenFloatingActionButton(
 
         // Warning dialog
         if (activity.settingsPreference.getIntBool(SettingsKeys.showFullscreenWarningDialog)) {
-            val layout = LinearLayoutCompat(context).apply {
-                setMaterialDialogViewPadding()
-            }
-            val checkBox = MaterialCheckBox(context).apply {
-                setText(R.string.do_not_show_again)
-                isChecked = true
-            }
+            val layout =
+                LinearLayoutCompat(context).apply {
+                    setMaterialDialogViewPadding()
+                }
+            val checkBox =
+                MaterialCheckBox(context).apply {
+                    setText(R.string.do_not_show_again)
+                    isChecked = true
+                }
             layout.addView(checkBox)
 
             MaterialAlertDialogBuilder(context)
@@ -75,9 +78,12 @@ class FullscreenFloatingActionButton(
                 .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
                     if (checkBox.isChecked)
                         activity.settingsPreference.setIntBool(
-                            SettingsKeys.showFullscreenWarningDialog, false)
+                            SettingsKeys.showFullscreenWarningDialog,
+                            false,
+                        )
                 }
-                .create().show()
+                .create()
+                .show()
         }
     }
 }

@@ -16,11 +16,14 @@ object WebkitCompat {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) {
             // Remove exposed JavaScript interfaces on older Android SDKs
             // in order to prevent exploitation
-            listOf("searchBoxJavaBridge_", /* CVE-2014-1939 */
-                "accessibility", "accessibilityTraversal" /* CVE-2014-7224 */
-            ).forEach {
-                webView.removeJavascriptInterface(it)
-            }
+            listOf(
+                    "searchBoxJavaBridge_", /* CVE-2014-1939 */
+                    "accessibility",
+                    "accessibilityTraversal", /* CVE-2014-7224 */
+                )
+                .forEach {
+                    webView.removeJavascriptInterface(it)
+                }
 
             // Open legacy favicon paths to ensure proper usage
             WebIconDatabase.getInstance().open(webView.context.getDir("icons", MODE_PRIVATE).path)

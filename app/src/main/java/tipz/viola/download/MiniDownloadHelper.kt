@@ -7,11 +7,11 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.StringRes
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.net.URL
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import tipz.viola.R
 import tipz.viola.utils.UrlUtils.UriScheme
-import java.net.URL
 
 class MiniDownloadHelper {
     class Response {
@@ -29,7 +29,8 @@ class MiniDownloadHelper {
             val r = Response()
 
             when (UriScheme.getUriScheme(uriString)) {
-                UriScheme.SCHEME_HTTP, UriScheme.SCHEME_HTTPS -> {
+                UriScheme.SCHEME_HTTP,
+                UriScheme.SCHEME_HTTPS -> {
                     try {
                         r.response = URL(uriString).readBytes()
                     } catch (e: Exception) {
@@ -43,8 +44,10 @@ class MiniDownloadHelper {
                 }
 
                 UriScheme.SCHEME_DATA -> {
-                    r.response = DownloadUtils.base64StringToByteArray(
-                        DownloadUtils.getRawDataFromDataUri(uriString))
+                    r.response =
+                        DownloadUtils.base64StringToByteArray(
+                            DownloadUtils.getRawDataFromDataUri(uriString)
+                        )
                 }
 
                 /* TODO: Make it actually handle blob: URLs */
@@ -57,8 +60,9 @@ class MiniDownloadHelper {
         }
 
         suspend fun startDownloadWithDialog(
-            context: Context, uriString: String,
-            @StringRes titleMessage: Int = R.string.downloads_dialog_error_details_title
+            context: Context,
+            uriString: String,
+            @StringRes titleMessage: Int = R.string.downloads_dialog_error_details_title,
         ): Response {
             val r = startDownload(uriString)
             if (!r.successful) {
@@ -67,7 +71,8 @@ class MiniDownloadHelper {
                         .setTitle(titleMessage)
                         .setMessage(r.failure)
                         .setPositiveButton(android.R.string.ok, null)
-                        .create().show()
+                        .create()
+                        .show()
                 }
             }
             return r

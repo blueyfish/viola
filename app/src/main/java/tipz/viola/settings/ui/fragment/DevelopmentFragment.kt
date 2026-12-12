@@ -36,62 +36,72 @@ class DevelopmentFragment : ExtPreferenceFragment(R.string.pref_main_development
         findPreference<Preference>(PREF_UPDATE_CHANNEL)?.run {
             val identifier = mutableListOf<String>()
             val display = mutableListOf<String>()
-            UpdateService(settingsActivity)
-                .getAvailableUpdateChannels().first?.forEach {
-                    identifier.add(it.identifier)
-                    display.add(
-                        if (it.displayName.isEmpty()) it.identifier
-                        else "${it.displayName} (${it.identifier})"
-                    )
-                }
+            UpdateService(settingsActivity).getAvailableUpdateChannels().first?.forEach {
+                identifier.add(it.identifier)
+                display.add(
+                    if (it.displayName.isEmpty()) it.identifier
+                    else "${it.displayName} (${it.identifier})"
+                )
+            }
 
             setOnPreferenceClickListener {
-                val listPickerObject = ListPickerAlertDialog.ListPickerObject().apply {
-                    preference = it
-                    nameList = identifier.toTypedArray()
-                    displayList = display.toTypedArray()
-                    namePreference = SettingsKeys.updateChannelName
-                    nameToIdFunction = { name ->
-                        identifier.indexOfFirst { i ->
-                            name.takeUnless { it.isEmpty() }?.let { i == it }
-                                ?: (i == BuildConfig.VERSION_BUILD_TYPE)
+                val listPickerObject =
+                    ListPickerAlertDialog.ListPickerObject().apply {
+                        preference = it
+                        nameList = identifier.toTypedArray()
+                        displayList = display.toTypedArray()
+                        namePreference = SettingsKeys.updateChannelName
+                        nameToIdFunction = { name ->
+                            identifier.indexOfFirst { i ->
+                                name.takeUnless { it.isEmpty() }?.let { i == it }
+                                    ?: (i == BuildConfig.VERSION_BUILD_TYPE)
+                            }
                         }
+                        dialogTitleResId = R.string.pref_update_channel_title
                     }
-                    dialogTitleResId = R.string.pref_update_channel_title
-                }
 
                 ListPickerAlertDialog(settingsActivity, settingsPreference, listPickerObject)
                     .setNeutralButton(R.string.reset) { _, _ ->
                         settingsPreference.setString(
-                            SettingsKeys.updateChannelName, BuildConfig.VERSION_BUILD_TYPE)
+                            SettingsKeys.updateChannelName,
+                            BuildConfig.VERSION_BUILD_TYPE,
+                        )
                         setSummary(BuildConfig.VERSION_BUILD_TYPE)
                     }
-                    .create().show()
+                    .create()
+                    .show()
                 true
             }
-            summary = settingsPreference.getString(SettingsKeys.updateChannelName)
-                .ifEmpty { BuildConfig.VERSION_BUILD_TYPE }
+            summary =
+                settingsPreference.getString(SettingsKeys.updateChannelName).ifEmpty {
+                    BuildConfig.VERSION_BUILD_TYPE
+                }
         }
 
-        findPreference<Preference>(PREF_BUILD_INFO)?.setSummary(
-            BuildInfo().run {
-                resources.getString(R.string.buildinfo_pref_build_info_summary,
-                    getProductBuildTag() ?: "",
-                        productBuildBranch, productBuildGitRevision,
-                    TimeUtils.formatEpochMillis(productBuildTimestamp)
-                )
-            }
-        )
+        findPreference<Preference>(PREF_BUILD_INFO)
+            ?.setSummary(
+                BuildInfo().run {
+                    resources.getString(
+                        R.string.buildinfo_pref_build_info_summary,
+                        getProductBuildTag() ?: "",
+                        productBuildBranch,
+                        productBuildGitRevision,
+                        TimeUtils.formatEpochMillis(productBuildTimestamp),
+                    )
+                }
+            )
 
-        findPreference<Preference>(PREF_PROTOCOL_INFO)?.setSummary(
-            settingsPreference.run {
-                resources.getString(R.string.buildinfo_pref_protocol_info_summary,
-                    getInt(SettingsKeys.protocolVersion),
-                    getInt(SettingsKeys.favApi),
-                    getInt(SettingsKeys.historyApi)
-                )
-            }
-        )
+        findPreference<Preference>(PREF_PROTOCOL_INFO)
+            ?.setSummary(
+                settingsPreference.run {
+                    resources.getString(
+                        R.string.buildinfo_pref_protocol_info_summary,
+                        getInt(SettingsKeys.protocolVersion),
+                        getInt(SettingsKeys.favApi),
+                        getInt(SettingsKeys.historyApi),
+                    )
+                }
+            )
     }
 
     companion object {

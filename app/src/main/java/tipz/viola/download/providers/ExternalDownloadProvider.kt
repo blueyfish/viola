@@ -11,10 +11,11 @@ import tipz.viola.download.DownloadProvider
 import tipz.viola.download.database.Droha
 
 class ExternalDownloadProvider(override val context: Context) : DownloadProvider {
-    override val capabilities = listOf(
-        DownloadCapabilities.PROTOCOL_HTTP,
-        DownloadCapabilities.PROTOCOL_HTTPS
-    )
+    override val capabilities =
+        listOf(
+            DownloadCapabilities.PROTOCOL_HTTP,
+            DownloadCapabilities.PROTOCOL_HTTPS,
+        )
     override var statusListener: DownloadProvider.Companion.DownloadStatusListener? = null
 
     override fun resolveFilename(downloadObject: Droha) {
@@ -25,10 +26,13 @@ class ExternalDownloadProvider(override val context: Context) : DownloadProvider
         super.startDownload(downloadObject)
         downloadObject.apply {
             // FIXME: Very rudimentary implementation to pass to other apps
-            val intent = Intent(Intent.ACTION_VIEW,
-                downloadObject.uriString.toUri())
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .addCategory(Intent.CATEGORY_BROWSABLE)
+            val intent =
+                Intent(
+                        Intent.ACTION_VIEW,
+                        downloadObject.uriString.toUri(),
+                    )
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
             context.startActivity(intent)
         }
     }

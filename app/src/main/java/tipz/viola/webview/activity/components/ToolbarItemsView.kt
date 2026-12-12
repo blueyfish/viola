@@ -16,7 +16,8 @@ import tipz.viola.ext.getSelectableItemBackground
 import tipz.viola.ext.isDarkMode
 
 class ToolbarItemsView(
-    context: Context, attrs: AttributeSet?
+    context: Context,
+    attrs: AttributeSet?,
 ) : LinearLayoutCompat(context, attrs) {
 
     private var realImageTint: ColorStateList? = null
@@ -42,9 +43,11 @@ class ToolbarItemsView(
             super.setOnLongClickListener(realOnLongClickListener)
         } else {
             setBackgroundResource(0)
-            ImageViewCompat.setImageTintList(imageView, ColorStateList.valueOf(
-                if (context.isDarkMode()) Color.DKGRAY else Color.LTGRAY))
-            super.setOnClickListener { }
+            ImageViewCompat.setImageTintList(
+                imageView,
+                ColorStateList.valueOf(if (context.isDarkMode()) Color.DKGRAY else Color.LTGRAY),
+            )
+            super.setOnClickListener {}
             super.setOnLongClickListener { true }
         }
     }

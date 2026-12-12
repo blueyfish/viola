@@ -17,7 +17,8 @@ import tipz.viola.settings.SettingsKeys
 import tipz.viola.settings.SettingsSharedPreference
 
 class FavIconView(
-    context: Context, attributeSet: AttributeSet
+    context: Context,
+    attributeSet: AttributeSet,
 ) : CoordinatorLayout(context, attributeSet) {
     private val settingsPreference = SettingsSharedPreference.instance
 
@@ -29,6 +30,7 @@ class FavIconView(
             field = value
             visibility = if (value) VISIBLE else GONE
         }
+
     fun updateIsDisplayed() {
         isDisplayed = settingsPreference.getIntBool(SettingsKeys.showFavicon)
     }

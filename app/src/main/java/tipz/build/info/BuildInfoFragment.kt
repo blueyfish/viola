@@ -27,14 +27,16 @@ class BuildInfoFragment : PreferenceFragmentCompat() {
         setPreferencesFromResource(R.xml.preference_buildinfo, rootKey)
 
         findPreference<Preference>(PREF_LICENSE)?.setOnPreferenceClickListener {
-            val textCopyright = resources.getString(
-                R.string.buildinfo_copyright,
-                buildInfo.productCopyrightYear
-            )
-            val textLicense = resources.getString(
-                R.string.buildinfo_license,
-                buildInfo.productLicenseDocument
-            )
+            val textCopyright =
+                resources.getString(
+                    R.string.buildinfo_copyright,
+                    buildInfo.productCopyrightYear,
+                )
+            val textLicense =
+                resources.getString(
+                    R.string.buildinfo_license,
+                    buildInfo.productLicenseDocument,
+                )
 
             MaterialAlertDialogBuilder(buildInfoActivity)
                 .setTitle(R.string.pref_license_title)
@@ -43,7 +45,8 @@ class BuildInfoFragment : PreferenceFragmentCompat() {
                 .setNeutralButton(R.string.pref_license_summary_redirect) { _, _ ->
                     needLoad(ProjectUrls.actualLicenseUrl)
                 }
-                .create().show()
+                .create()
+                .show()
             true
         }
 

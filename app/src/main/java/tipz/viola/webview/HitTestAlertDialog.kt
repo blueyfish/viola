@@ -7,11 +7,11 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.webkit.WebView
+import androidx.core.net.toUri
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +25,6 @@ import tipz.viola.ext.copyClipboard
 import tipz.viola.ext.shareUrl
 import tipz.viola.webview.activity.BrowserActivity
 import tipz.viola.widget.StringResAdapter
-import androidx.core.net.toUri
 
 open class HitTestAlertDialog(context: Context) : MaterialAlertDialogBuilder(context) {
     private var arrayAdapter = StringResAdapter(context)
@@ -60,8 +59,11 @@ open class HitTestAlertDialog(context: Context) : MaterialAlertDialogBuilder(con
         if (src == null && url != hr.extra) src = hr.extra
 
         // Perform checks on the type of content we are dealing with
-        if (type == WebView.HitTestResult.UNKNOWN_TYPE
-            || type == WebView.HitTestResult.EDIT_TEXT_TYPE) return false
+        if (
+            type == WebView.HitTestResult.UNKNOWN_TYPE ||
+                type == WebView.HitTestResult.EDIT_TEXT_TYPE
+        )
+            return false
 
         if (title.isNullOrBlank()) {
             // Truncate url string to make things load faster
@@ -99,17 +101,21 @@ open class HitTestAlertDialog(context: Context) : MaterialAlertDialogBuilder(con
                 R.string.hit_test_copy_link_text -> context.copyClipboard(title?.trim())
 
                 R.string.hit_test_download_link -> {
-                    view.downloadClient.launchDownload(Droha().apply {
-                        uriString = url
-                    })
+                    view.downloadClient.launchDownload(
+                        Droha().apply {
+                            uriString = url
+                        }
+                    )
                 }
 
                 R.string.hit_test_copy_image_link -> context.copyClipboard(src)
 
                 R.string.hit_test_download_image -> {
-                    view.downloadClient.launchDownload(Droha().apply {
-                        uriString = src ?: url
-                    })
+                    view.downloadClient.launchDownload(
+                        Droha().apply {
+                            uriString = src ?: url
+                        }
+                    )
                 }
 
                 R.string.hit_test_search_image -> {

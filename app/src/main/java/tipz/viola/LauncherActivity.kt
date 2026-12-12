@@ -53,14 +53,17 @@ class LauncherActivity : AppCompatActivity() {
         // Parse supplied url
         var uri: Uri? = null
         when (action) {
-            Intent.ACTION_SEND, NfcAdapter.ACTION_NDEF_DISCOVERED -> { /* Sharing + NFC */
+            Intent.ACTION_SEND,
+            NfcAdapter.ACTION_NDEF_DISCOVERED -> {
+                /* Sharing + NFC */
                 if (type != null && type == "text/plain") {
                     val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
                     uri = if (sharedText.isNullOrBlank()) Uri.EMPTY else sharedText.toUri()
                 }
             }
 
-            Intent.ACTION_VIEW -> { /* From default browser */
+            Intent.ACTION_VIEW -> {
+                /* From default browser */
                 for (match in UrlUtils.TypeSchemeMatch) {
                     if (match == type || match == scheme) {
                         uri = getIntent().data
@@ -74,25 +77,30 @@ class LauncherActivity : AppCompatActivity() {
             finish() // Do not allow invalid shortcuts
         }
 
-        val launchIntent = Intent(
-            this,
-            if (shortcutType != -1)
-                when (shortcutType) {
-                    0 -> BrowserActivity::class.java
-                    1,2 -> CustomTabsActivity::class.java
-                    else -> null
-                }
-            // Decide whether to use Custom Tabs
-            //
-            // Conditions:
-            // - Enabled in Settings
-            // - Launcher category
-            // - Url is not empty
-            else if (intent.hasCategory(Intent.CATEGORY_LAUNCHER) || Uri.EMPTY.equals(uri)
-                || settingsPreference.getInt(SettingsKeys.useCustomTabs) == 0)
-                BrowserActivity::class.java
-            else CustomTabsActivity::class.java
-        )
+        val launchIntent =
+            Intent(
+                this,
+                if (shortcutType != -1)
+                    when (shortcutType) {
+                        0 -> BrowserActivity::class.java
+                        1,
+                        2 -> CustomTabsActivity::class.java
+                        else -> null
+                    }
+                // Decide whether to use Custom Tabs
+                //
+                // Conditions:
+                // - Enabled in Settings
+                // - Launcher category
+                // - Url is not empty
+                else if (
+                    intent.hasCategory(Intent.CATEGORY_LAUNCHER) ||
+                        Uri.EMPTY.equals(uri) ||
+                        settingsPreference.getInt(SettingsKeys.useCustomTabs) == 0
+                )
+                    BrowserActivity::class.java
+                else CustomTabsActivity::class.java,
+            )
         launchIntent.data = uri
         launchIntent.flags = Intent.FLAG_ACTIVITY_NO_ANIMATION
         if (shortcutType == 2)

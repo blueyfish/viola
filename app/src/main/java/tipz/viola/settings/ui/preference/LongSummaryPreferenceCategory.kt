@@ -10,10 +10,12 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceViewHolder
 
 // Based on https://stackoverflow.com/a/60598784
-class LongSummaryPreferenceCategory @JvmOverloads constructor(
+class LongSummaryPreferenceCategory
+@JvmOverloads
+constructor(
     context: Context,
-    attrs: AttributeSet? = null
-): PreferenceCategory(context, attrs) {
+    attrs: AttributeSet? = null,
+) : PreferenceCategory(context, attrs) {
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)

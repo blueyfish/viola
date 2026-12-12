@@ -12,18 +12,25 @@ object UrlUtils {
     private const val LOG_TAG = "UrlUtils"
 
     /* Some regex and hardcoded strings */
-    val TypeSchemeMatch = arrayOf(
-        "text/html", "text/plain", "application/xhtml+xml", "application/vnd.wap.xhtml+xml",
-        "http", "https", "ftp", "file"
-    )
+    val TypeSchemeMatch =
+        arrayOf(
+            "text/html",
+            "text/plain",
+            "application/xhtml+xml",
+            "application/vnd.wap.xhtml+xml",
+            "http",
+            "https",
+            "ftp",
+            "file",
+        )
 
     val httpPrefix = "http://"
     val httpsPrefix = "https://"
 
     // Default for getting generic URL regex
     fun getUriRegex(): Regex = getUriRegex(true, false)
-    fun getUriRegex(requireStartSlashes: Boolean): Regex =
-        getUriRegex(requireStartSlashes, false)
+
+    fun getUriRegex(requireStartSlashes: Boolean): Regex = getUriRegex(requireStartSlashes, false)
 
     fun getUriRegex(requireStartSlashes: Boolean, hasDots: Boolean): Regex {
         var firstPart = "(?:[a-z+]+:)?([\\/]+)"
@@ -37,11 +44,13 @@ object UrlUtils {
         return "$firstPart$secondPart$thirdPart".toRegex()
     }
 
-    enum class UriScheme(val prefix: String,
-                         val requireStartSlashes: Boolean,
-                         val ignoreRegex: Boolean = false) {
+    enum class UriScheme(
+        val prefix: String,
+        val requireStartSlashes: Boolean,
+        val ignoreRegex: Boolean = false,
+    ) {
         SCHEME_HTTP("http", true),
-        SCHEME_HTTPS("https",  true),
+        SCHEME_HTTPS("https", true),
         SCHEME_FTP("ftp", true),
         SCHEME_FILE("file", true, true),
         SCHEME_DATA("data", false, true),
@@ -72,17 +81,21 @@ object UrlUtils {
     object UrlOrSearchValidator {
         var isSearch = false
 
-        fun validate(pref: SettingsSharedPreference, input: String) =
-            validate(pref, input, 2)
+        fun validate(pref: SettingsSharedPreference, input: String) = validate(pref, input, 2)
 
-        fun validate(pref: SettingsSharedPreference, input: String,
-                                         maxRuns: Int): String {
+        fun validate(
+            pref: SettingsSharedPreference,
+            input: String,
+            maxRuns: Int,
+        ): String {
             isSearch = false
 
             // Return if input URI is supported
             // Also, enforce HTTPS on URLs that match
             if (isUriSupported(input)) {
-                return if (input.startsWith(httpPrefix) && pref.getIntBool(SettingsKeys.enforceHttps))
+                return if (
+                    input.startsWith(httpPrefix) && pref.getIntBool(SettingsKeys.enforceHttps)
+                )
                     input.replaceFirst(httpPrefix, httpsPrefix)
                 else input
             }
@@ -91,22 +104,28 @@ object UrlUtils {
             var checkedUrl = input
             var run = 1
             while (!isUriSupported(checkedUrl)) {
-                Log.d(LOG_TAG, "toValidHttpUrl(): Uri regex does not match, " +
-                        "run=$run, input=$input")
+                Log.d(
+                    LOG_TAG,
+                    "toValidHttpUrl(): Uri regex does not match, " + "run=$run, input=$input",
+                )
                 when (run) {
                     1 -> {
                         // Attempt to fix the url by adding in http prefixes
-                        checkedUrl = (if (pref.getIntBool(SettingsKeys.enforceHttps))
-                            httpsPrefix else httpPrefix) + input
+                        checkedUrl =
+                            (if (pref.getIntBool(SettingsKeys.enforceHttps)) httpsPrefix
+                            else httpPrefix) + input
 
                         // Check whether it has dots
-                        if (!checkedUrl.matches(getUriRegex(true, true)))
-                            checkedUrl = input
+                        if (!checkedUrl.matches(getUriRegex(true, true))) checkedUrl = input
                     }
                     2 -> {
                         // If run 0 failed, make it a search url
-                        checkedUrl = SearchEngineEntries.getPreferredUrl(
-                            pref, SearchEngineEntries.EngineInfoType.SEARCH, input)
+                        checkedUrl =
+                            SearchEngineEntries.getPreferredUrl(
+                                pref,
+                                SearchEngineEntries.EngineInfoType.SEARCH,
+                                input,
+                            )
                         isSearch = true
                     }
                     else -> {

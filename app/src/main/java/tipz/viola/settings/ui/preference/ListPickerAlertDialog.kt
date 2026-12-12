@@ -15,9 +15,10 @@ import tipz.viola.databinding.DialogEditTextBinding
 import tipz.viola.ext.getFrameworkIdentifier
 import tipz.viola.settings.SettingsSharedPreference
 
-class ListPickerAlertDialog(context: Context,
-                            private var settingsPreference: SettingsSharedPreference,
-                            private val listPickerObject: ListPickerObject
+class ListPickerAlertDialog(
+    context: Context,
+    private var settingsPreference: SettingsSharedPreference,
+    private val listPickerObject: ListPickerObject,
 ) : MaterialAlertDialogBuilder(context) {
 
     init {
@@ -25,16 +26,21 @@ class ListPickerAlertDialog(context: Context,
             // Set checked item to current settings
             var checkedItem = getCheckedItem(settingsPreference)
 
-            if (dialogTitleResId != 0) setTitle(dialogTitleResId)
-            else setTitle(dialogTitle)
+            if (dialogTitleResId != 0) setTitle(dialogTitleResId) else setTitle(dialogTitle)
             setSingleChoiceItems(
-                displayList.takeUnless { it == null } ?: nameList, checkedItem
-            ) { _, which -> checkedItem = which }
-            setPositiveButton(context.resources.getString(
-                context.getFrameworkIdentifier("date_time_set"))) { _, _ ->
-                if (customIndexEnabled && checkedItem == customIndex) createCustomDialog(checkedItem)
+                displayList.takeUnless { it == null } ?: nameList,
+                checkedItem,
+            ) { _, which ->
+                checkedItem = which
+            }
+            setPositiveButton(
+                context.resources.getString(context.getFrameworkIdentifier("date_time_set"))
+            ) { _, _ ->
+                if (customIndexEnabled && checkedItem == customIndex)
+                    createCustomDialog(checkedItem)
                 else {
-                    if (!stringPreference.isNullOrBlank()) settingsPreference.setString(stringPreference!!, "")
+                    if (!stringPreference.isNullOrBlank())
+                        settingsPreference.setString(stringPreference!!, "")
                     setValue(checkedItem)
                 }
                 dialogPositivePressed()
@@ -68,39 +74,54 @@ class ListPickerAlertDialog(context: Context,
             else dialog.setTitle(dialogTitle)
 
             if (dialogCustomMessageResId == 0)
-                dialogCustomMessage.takeUnless { dialogCustomMessage.isNullOrBlank() }?.let {
-                    dialog.setMessage(dialogCustomMessage)
-                }
+                dialogCustomMessage
+                    .takeUnless { dialogCustomMessage.isNullOrBlank() }
+                    ?.let {
+                        dialog.setMessage(dialogCustomMessage)
+                    }
             else dialog.setMessage(dialogCustomMessageResId)
 
-            dialogCustomTemplates.takeUnless { dialogCustomTemplates.isNullOrEmpty() }?.let {
-                view.addView(HorizontalScrollView(context).apply {
-                    addView(ChipGroup(context).apply {
-                        it.forEach { template ->
-                            addView(Chip(context).apply {
-                                text = template
-                                setOnClickListener {
-                                    customInput.append(text)
+            dialogCustomTemplates
+                .takeUnless { dialogCustomTemplates.isNullOrEmpty() }
+                ?.let {
+                    view.addView(
+                        HorizontalScrollView(context).apply {
+                            addView(
+                                ChipGroup(context).apply {
+                                    it.forEach { template ->
+                                        addView(
+                                            Chip(context).apply {
+                                                text = template
+                                                setOnClickListener {
+                                                    customInput.append(text)
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
-                            })
+                            )
                         }
-                    })
-                })
-            }
+                    )
+                }
 
-            dialog.setView(view)
-                .setPositiveButton(context.resources.getString(
-                    context.getFrameworkIdentifier("date_time_set"))) { _, _ ->
+            dialog
+                .setView(view)
+                .setPositiveButton(
+                    context.resources.getString(context.getFrameworkIdentifier("date_time_set"))
+                ) { _, _ ->
                     if (customInput.text?.trim().toString().isNotEmpty()) {
                         if (!stringPreference.isNullOrBlank())
-                            settingsPreference.setString(stringPreference!!,
-                                customInput.text.toString())
+                            settingsPreference.setString(
+                                stringPreference!!,
+                                customInput.text.toString(),
+                            )
                         setValue(checkedItem)
                     }
                     dialogPositivePressed()
                 }
                 .setNegativeButton(android.R.string.cancel, null)
-                .create().show()
+                .create()
+                .show()
         }
     }
 
@@ -117,21 +138,25 @@ class ListPickerAlertDialog(context: Context,
         var dialogCustomMessage: String? = null // Message for custom dialog
         var dialogCustomMessageResId = 0 // Resource ID of message for custom dialog
         var dialogCustomTemplates: List<String>? = null // Templates for placeholders as a list
-        var dialogPositivePressed: () -> Unit = { } // Ran when a positive button is pressed
+        var dialogPositivePressed: () -> Unit = {} // Ran when a positive button is pressed
         var customIndexEnabled = false // Uses custom item index
         var customIndex = 0 // Custom item index
 
         fun getUseNamePreference() = namePreference != ""
-        fun getCheckedItem(pref: SettingsSharedPreference) = if (getUseNamePreference()) {
-            nameToIdFunction(pref.getString(namePreference))
-        } else {
-            pref.getInt(idPreference)
-        }
 
-        fun stubNameToIdFunction(name: String) : Int {
+        fun getCheckedItem(pref: SettingsSharedPreference) =
+            if (getUseNamePreference()) {
+                nameToIdFunction(pref.getString(namePreference))
+            } else {
+                pref.getInt(idPreference)
+            }
+
+        fun stubNameToIdFunction(name: String): Int {
             Log.w(
-                LOG_TAG, "stubNameToIdFunction(): " +
-                    "$name using namePreference without any means to convert to index!")
+                LOG_TAG,
+                "stubNameToIdFunction(): " +
+                    "$name using namePreference without any means to convert to index!",
+            )
             return 0
         }
     }

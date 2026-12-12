@@ -26,6 +26,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.util.Objects
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -37,16 +38,19 @@ import tipz.viola.ext.askForPermission
 import tipz.viola.ext.setImmersiveMode
 import tipz.viola.webview.VWebView.PageLoadState
 import tipz.viola.webview.activity.components.WebPermissionsAlertDialogBuilder
-import java.util.Objects
 
-open class VChromeWebClient(private val activity: VWebViewActivity,
-                            private val vWebView: VWebView) : WebChromeClient() {
+open class VChromeWebClient(
+    private val activity: VWebViewActivity,
+    private val vWebView: VWebView,
+) : WebChromeClient() {
     private var customView: View? = null
     private var customViewCallback: CustomViewCallback? = null
 
     private var uploadMessage: ValueCallback<Array<Uri>>? = null
     private val fileChooser =
-        (activity as AppCompatActivity).registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        (activity as AppCompatActivity).registerForActivityResult(
+            ActivityResultContracts.GetContent()
+        ) { uri: Uri? ->
             if (null == uploadMessage || uri == null) return@registerForActivityResult
             uploadMessage!!.onReceiveValue(arrayOf(uri))
             uploadMessage = null
@@ -63,7 +67,7 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
         activity.setImmersiveMode(true)
         (activity.window.decorView as FrameLayout).addView(
             customView,
-            FrameLayout.LayoutParams(-1, -1)
+            FrameLayout.LayoutParams(-1, -1),
         )
         activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
@@ -83,7 +87,10 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
     }
 
     override fun onReceivedIcon(view: WebView, favicon: Bitmap) {
-        vWebView.onPageInformationUpdated(PageLoadState.UPDATE_FAVICON, favicon = Pair(favicon, false))
+        vWebView.onPageInformationUpdated(
+            PageLoadState.UPDATE_FAVICON,
+            favicon = Pair(favicon, false),
+        )
     }
 
     override fun onReceivedTouchIconUrl(view: WebView?, url: String?, precomposed: Boolean) {
@@ -98,23 +105,32 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
             if (bitmap != null)
                 MainScope().launch {
                     vWebView.onPageInformationUpdated(
-                        PageLoadState.UPDATE_FAVICON, favicon = Pair(bitmap, precomposed))
+                        PageLoadState.UPDATE_FAVICON,
+                        favicon = Pair(bitmap, precomposed),
+                    )
                 }
         }
     }
 
     override fun onGeolocationPermissionsShowPrompt(
         origin: String,
-        callback: GeolocationPermissions.Callback
+        callback: GeolocationPermissions.Callback,
     ) {
         activity.lifecycleScope.launch {
-            val isAllowed = WebPermissionsAlertDialogBuilder(
-                activity, WebPermissionsController.PERMISSION_LOCATION).askForPermission()
+            val isAllowed =
+                WebPermissionsAlertDialogBuilder(
+                        activity,
+                        WebPermissionsController.PERMISSION_LOCATION,
+                    )
+                    .askForPermission()
             if (isAllowed) {
-                val granted = activity.askForPermission(arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                ))
+                val granted =
+                    activity.askForPermission(
+                        arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                        )
+                    )
                 callback.invoke(origin, granted, false)
             } else {
                 callback.invoke(origin, false, false)
@@ -123,27 +139,31 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
     }
 
     override fun onPermissionRequest(request: PermissionRequest?) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP)
-            return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return
 
         val grantedPermissions = ArrayList<String>()
         request!!.resources.forEach {
-            val (webPerm, androidPerm) = when (it) {
-                PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
-                    WebPermissionsController.PERMISSION_MICROPHONE to Manifest.permission.RECORD_AUDIO
-                PermissionRequest.RESOURCE_MIDI_SYSEX ->
-                    WebPermissionsController.PERMISSION_MIDI_SYSEX to null
-                PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
-                    WebPermissionsController.PERMISSION_CAMERA to Manifest.permission.CAMERA
-                PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID ->
-                    WebPermissionsController.PERMISSION_DRM_CONTENT to null
-                else -> return@forEach
-            }
+            val (webPerm, androidPerm) =
+                when (it) {
+                    PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
+                        WebPermissionsController.PERMISSION_MICROPHONE to
+                            Manifest.permission.RECORD_AUDIO
+                    PermissionRequest.RESOURCE_MIDI_SYSEX ->
+                        WebPermissionsController.PERMISSION_MIDI_SYSEX to null
+                    PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
+                        WebPermissionsController.PERMISSION_CAMERA to Manifest.permission.CAMERA
+                    PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID ->
+                        WebPermissionsController.PERMISSION_DRM_CONTENT to null
+                    else -> return@forEach
+                }
 
             activity.lifecycleScope.launch {
-                val isWebAllowed = WebPermissionsAlertDialogBuilder(activity, webPerm).askForPermission()
-                val isSystemAllowed = androidPerm?.let { sys ->
-                    activity.askForPermission(arrayOf(sys)) } ?: true
+                val isWebAllowed =
+                    WebPermissionsAlertDialogBuilder(activity, webPerm).askForPermission()
+                val isSystemAllowed =
+                    androidPerm?.let { sys ->
+                        activity.askForPermission(arrayOf(sys))
+                    } ?: true
                 if (isWebAllowed && isSystemAllowed) {
                     grantedPermissions.add(it)
                 }
@@ -155,7 +175,7 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
     override fun onShowFileChooser(
         webView: WebView,
         filePathCallback: ValueCallback<Array<Uri>>,
-        fileChooserParams: FileChooserParams
+        fileChooserParams: FileChooserParams,
     ): Boolean {
         if (uploadMessage != null) uploadMessage!!.onReceiveValue(null)
         uploadMessage = filePathCallback
@@ -168,7 +188,7 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
         message: String,
         defaultValue: String?,
         result: JsResult,
-        titleResId: Int
+        titleResId: Int,
     ) {
         val binding: DialogEditTextBinding =
             DialogEditTextBinding.inflate(LayoutInflater.from(activity))
@@ -176,12 +196,15 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
 
         val jsMessage = binding.edittext
         val dialog = MaterialAlertDialogBuilder(activity)
-        dialog.setTitle(activity.resources.getString(titleResId, url))
+        dialog
+            .setTitle(activity.resources.getString(titleResId, url))
             .setMessage(message)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 if (defaultValue == null) result.confirm()
-                else (result as JsPromptResult).confirm(
-                    Objects.requireNonNull(jsMessage.text).toString())
+                else
+                    (result as JsPromptResult).confirm(
+                        Objects.requireNonNull(jsMessage.text).toString()
+                    )
             }
             .setNegativeButton(android.R.string.cancel) { _, _ ->
                 result.cancel()
@@ -196,7 +219,7 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
         view: WebView,
         url: String,
         message: String,
-        result: JsResult
+        result: JsResult,
     ): Boolean {
         jsDialog(url, message, null, result, R.string.dialog_js_title)
         return true
@@ -206,7 +229,7 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
         view: WebView,
         url: String,
         message: String,
-        result: JsResult
+        result: JsResult,
     ): Boolean {
         jsDialog(url, message, null, result, R.string.dialog_js_leave_page_title)
         return true
@@ -216,7 +239,7 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
         view: WebView,
         url: String,
         message: String,
-        result: JsResult
+        result: JsResult,
     ): Boolean {
         jsDialog(url, message, null, result, R.string.dialog_js_title)
         return true
@@ -227,7 +250,7 @@ open class VChromeWebClient(private val activity: VWebViewActivity,
         url: String,
         message: String,
         defaultValue: String,
-        result: JsPromptResult
+        result: JsPromptResult,
     ): Boolean {
         jsDialog(url, message, defaultValue, result, R.string.dialog_js_title)
         return true

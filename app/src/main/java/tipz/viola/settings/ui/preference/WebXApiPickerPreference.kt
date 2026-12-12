@@ -19,9 +19,10 @@ import tipz.viola.webview.buss.BussUtils
 
 class WebXApiPickerPreference(
     private val context: Context,
-    attrs: AttributeSet
+    attrs: AttributeSet,
 ) : Preference(context, attrs) {
     private val settingsPreference = SettingsSharedPreference(context)
+
     private fun getUrl() = settingsPreference.getString(SettingsKeys.bussApiUrl)
 
     init {
@@ -40,19 +41,23 @@ class WebXApiPickerPreference(
 
     private fun createPickerDialog() {
         val binding = DialogEditTextBinding.inflate(LayoutInflater.from(context))
-        val textView = binding.edittext.apply {
-            setText(getUrl())
-        }
+        val textView =
+            binding.edittext.apply {
+                setText(getUrl())
+            }
         binding.inputLayout.setHint(R.string.path)
 
-        val dialog = MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.pref_webx_picker_title)
-            .setView(binding.root)
-            .setPositiveButton(context.resources.getString(
-                context.getFrameworkIdentifier("date_time_set")), null)
-            .setNeutralButton(R.string.reset, null)
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
+        val dialog =
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.pref_webx_picker_title)
+                .setView(binding.root)
+                .setPositiveButton(
+                    context.resources.getString(context.getFrameworkIdentifier("date_time_set")),
+                    null,
+                )
+                .setNeutralButton(R.string.reset, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create()
 
         dialog.run {
             setOnShowListener {

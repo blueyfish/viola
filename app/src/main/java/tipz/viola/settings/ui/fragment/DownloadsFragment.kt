@@ -14,7 +14,8 @@ class DownloadsFragment : ExtPreferenceFragment(R.string.pref_main_downloads) {
 
     override fun onStart() {
         super.onStart()
-        findPreference<DownloadLocationPickerPreference>(PREF_DOWNLOAD_LOCATION_PICKER)?.setPathSummary()
+        findPreference<DownloadLocationPickerPreference>(PREF_DOWNLOAD_LOCATION_PICKER)
+            ?.setPathSummary()
     }
 
     companion object {

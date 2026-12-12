@@ -20,8 +20,7 @@ fun Activity.askForPermission(permission: Array<String>): Boolean {
             shouldRequest = true
     }
 
-    if (shouldRequest)
-        ActivityCompat.requestPermissions(this, permission, 0)
+    if (shouldRequest) ActivityCompat.requestPermissions(this, permission, 0)
     return !shouldRequest
 }
 

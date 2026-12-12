@@ -6,6 +6,7 @@ plugins {
     id("com.android.application") version "8.13.2" apply false
     id("org.jetbrains.kotlin.android") version "2.0.21" apply false
     id("com.google.devtools.ksp") version "2.0.21-1.0.28" apply false
+    id("com.ncorti.ktfmt.gradle") version "0.21.0"
 }
 
 buildscript {
@@ -29,4 +30,8 @@ allprojects {
 
 tasks.register<Delete>("clean").configure {
     delete(rootProject.layout.buildDirectory)
+}
+
+ktfmt {
+    kotlinLangStyle()
 }

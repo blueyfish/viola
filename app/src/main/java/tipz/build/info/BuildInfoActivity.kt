@@ -36,7 +36,9 @@ class BuildInfoActivity : BaseActivity() {
         }
 
         // Set-up preference
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.list_container, BuildInfoFragment()).commit()
+        supportFragmentManager
+            .beginTransaction()
+            .replace(R.id.list_container, BuildInfoFragment())
+            .commit()
     }
 }

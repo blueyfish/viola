@@ -6,23 +6,29 @@ package tipz.viola.webview.activity.components
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 import tipz.viola.R
 import tipz.viola.webview.WebPermissionsController
-import kotlin.coroutines.resume
 
 class WebPermissionsAlertDialogBuilder(
-    context: Context, private val perm: String
+    context: Context,
+    private val perm: String,
 ) : MaterialAlertDialogBuilder(context) {
     private val webPermsCtl = WebPermissionsController(context)
 
     init {
         setTitle(R.string.dialog_permission_request_title)
-        setMessage(context.resources.getString(
-            R.string.dialog_permission_request_message,
-            context.resources.getString(WebPermissionsController.run {
-                permissionsRes[permissions.indexOf(perm)]})
-        ))
+        setMessage(
+            context.resources.getString(
+                R.string.dialog_permission_request_message,
+                context.resources.getString(
+                    WebPermissionsController.run {
+                        permissionsRes[permissions.indexOf(perm)]
+                    }
+                ),
+            )
+        )
     }
 
     suspend fun askForPermission(): Boolean = suspendCancellableCoroutine { continuation ->

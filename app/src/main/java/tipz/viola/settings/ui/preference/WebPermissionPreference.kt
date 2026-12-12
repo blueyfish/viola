@@ -13,7 +13,7 @@ import tipz.viola.webview.WebPermissionsController
 
 class WebPermissionPreference(
     context: Context,
-    attrs: AttributeSet
+    attrs: AttributeSet,
 ) : Preference(context, attrs) {
     private val settingsPreference = SettingsSharedPreference(context)
     private val webPermsCtl = WebPermissionsController(context)
@@ -21,9 +21,10 @@ class WebPermissionPreference(
     init {
         setTitle(R.string.pref_web_permissions_title)
         setOnPreferenceClickListener {
-            val permissions = WebPermissionsController.permissionsRes
-                .map { resId -> context.resources.getString(resId) }
-                .toTypedArray()
+            val permissions =
+                WebPermissionsController.permissionsRes
+                    .map { resId -> context.resources.getString(resId) }
+                    .toTypedArray()
             val checkedItems = webPermsCtl.checkAllPerms()
 
             MaterialAlertDialogBuilder(context)
@@ -35,7 +36,8 @@ class WebPermissionPreference(
                     webPermsCtl.updatePerms(checkedItems)
                 }
                 .setNegativeButton(android.R.string.cancel, null)
-                .create().show()
+                .create()
+                .show()
             true
         }
     }

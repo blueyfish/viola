@@ -5,19 +5,21 @@ package tipz.viola.webview.pages
 
 class PrivilegedPages {
     companion object {
-        val privilegedPages = arrayOf(
-            PageObject().apply {
-                displayUrl = "viola://start"
-                showEmptyUrl = true
-                actualUrl = ProjectUrls.actualStartUrl
-            },
-            PageObject().apply {
-                displayUrl = "viola://license"
-                actualUrl = ProjectUrls.actualLicenseUrl
-            },
-        )
+        val privilegedPages =
+            arrayOf(
+                PageObject().apply {
+                    displayUrl = "viola://start"
+                    showEmptyUrl = true
+                    actualUrl = ProjectUrls.actualStartUrl
+                },
+                PageObject().apply {
+                    displayUrl = "viola://license"
+                    actualUrl = ProjectUrls.actualLicenseUrl
+                },
+            )
 
         fun isPrivilegedPage(actualUrl: String?) = privilegedPages.any { it.actualUrl == actualUrl }
+
         fun getDisplayUrl(actualUrl: String?): String? {
             return try {
                 privilegedPages.first { it.actualUrl == actualUrl }.displayUrl
@@ -25,6 +27,7 @@ class PrivilegedPages {
                 null
             }
         }
+
         fun getActualUrl(displayUrl: String?): String? {
             return try {
                 privilegedPages.first { it.displayUrl == displayUrl }.actualUrl
@@ -32,6 +35,7 @@ class PrivilegedPages {
                 null
             }
         }
+
         fun shouldShowEmptyUrl(actualUrl: String?): Boolean {
             return try {
                 privilegedPages.first { actualUrl!!.contains(it.actualUrl!!) }.showEmptyUrl

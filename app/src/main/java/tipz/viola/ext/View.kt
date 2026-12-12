@@ -12,11 +12,17 @@ import androidx.core.view.marginRight
 import androidx.core.view.marginTop
 
 fun View.setMaterialDialogViewPadding() {
-    setPadding(context.dpToPx(20), context.dpToPx(16),
-        context.dpToPx(20), context.dpToPx(12))
+    setPadding(
+        context.dpToPx(20),
+        context.dpToPx(16),
+        context.dpToPx(20),
+        context.dpToPx(12),
+    )
 }
 
-fun View.doOnApplyWindowInsets(f: (View, WindowInsetsCompat, InitialPadding, InitialMargin) -> Unit) {
+fun View.doOnApplyWindowInsets(
+    f: (View, WindowInsetsCompat, InitialPadding, InitialMargin) -> Unit
+) {
     val initialPadding = recordInitialPaddingForView(this)
     val initialMargin = recordInitialMarginForView(this)
     ViewCompat.setOnApplyWindowInsetsListener(this) { v, insets ->
@@ -25,14 +31,32 @@ fun View.doOnApplyWindowInsets(f: (View, WindowInsetsCompat, InitialPadding, Ini
     }
 }
 
-data class InitialPadding(val left: Int, val top: Int,
-                          val right: Int, val bottom: Int)
+data class InitialPadding(
+    val left: Int,
+    val top: Int,
+    val right: Int,
+    val bottom: Int,
+)
 
-private fun recordInitialPaddingForView(view: View) = InitialPadding(
-    view.paddingLeft, view.paddingTop, view.paddingRight, view.paddingBottom)
+private fun recordInitialPaddingForView(view: View) =
+    InitialPadding(
+        view.paddingLeft,
+        view.paddingTop,
+        view.paddingRight,
+        view.paddingBottom,
+    )
 
-data class InitialMargin(val left: Int, val top: Int,
-                          val right: Int, val bottom: Int)
+data class InitialMargin(
+    val left: Int,
+    val top: Int,
+    val right: Int,
+    val bottom: Int,
+)
 
-private fun recordInitialMarginForView(view: View) = InitialMargin(
-    view.marginLeft, view.marginTop, view.marginRight, view.marginBottom)
+private fun recordInitialMarginForView(view: View) =
+    InitialMargin(
+        view.marginLeft,
+        view.marginTop,
+        view.marginRight,
+        view.marginBottom,
+    )

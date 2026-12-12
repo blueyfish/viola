@@ -19,7 +19,8 @@ import tipz.viola.settings.ui.SettingsActivity
 import tipz.viola.settings.ui.preference.MaterialDialogPreference
 import tipz.viola.settings.ui.preference.MaterialPreferenceDialogFragmentCompat.Companion.newInstance
 
-open class ExtPreferenceFragment(@StringRes private val titleResId: Int) : PreferenceFragmentCompat() {
+open class ExtPreferenceFragment(@StringRes private val titleResId: Int) :
+    PreferenceFragmentCompat() {
     internal lateinit var settingsActivity: SettingsActivity
     internal val settingsPreference = SettingsSharedPreference.instance
 
@@ -50,7 +51,7 @@ open class ExtPreferenceFragment(@StringRes private val titleResId: Int) : Prefe
             dialogFragment.setTargetFragment(this, 0)
             dialogFragment.show(
                 requireFragmentManager(),
-                "androidx.preference.PreferenceFragment.DIALOG"
+                "androidx.preference.PreferenceFragment.DIALOG",
             )
         } else {
             super.onDisplayPreferenceDialog(preference)
@@ -58,7 +59,8 @@ open class ExtPreferenceFragment(@StringRes private val titleResId: Int) : Prefe
     }
 
     val getNeedLoadFromNonMain =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            result: ActivityResult ->
             if (result.data == null) return@registerForActivityResult
             result.data!!.getStringExtra(SettingsKeys.needLoadUrl)?.let { needLoad(it) }
         }

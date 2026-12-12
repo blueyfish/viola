@@ -13,7 +13,8 @@ import tipz.viola.R
 import tipz.viola.databinding.PreferenceBuildInfoGlanceBinding
 
 class BuildInfoGlancePreference(
-    context: Context, attrs: AttributeSet?
+    context: Context,
+    attrs: AttributeSet?,
 ) : Preference(context, attrs) {
     private lateinit var binding: PreferenceBuildInfoGlanceBinding
     private val activity: BuildInfoActivity
@@ -44,9 +45,14 @@ class BuildInfoGlancePreference(
         var productBuildExtra = buildInfo.productBuildExtra
         productBuildExtra = if (productBuildExtra.isEmpty()) "" else " - $productBuildExtra"
 
-        val textVersion = context.resources.getString(
-            R.string.buildinfo_version, buildInfo.productVersion,
-            buildInfo.productVersionCodename, buildId, productBuildExtra)
+        val textVersion =
+            context.resources.getString(
+                R.string.buildinfo_version,
+                buildInfo.productVersion,
+                buildInfo.productVersionCodename,
+                buildId,
+                productBuildExtra,
+            )
         binding.versionNumber.text = textVersion
     }
 

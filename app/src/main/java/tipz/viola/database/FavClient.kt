@@ -11,13 +11,19 @@ class FavClient(private val context: Context) {
     val dao: BrohaDao
         // if the INSTANCE is not null, then return it,
         // if it is, then create the DAO
-        get() = INSTANCE ?: synchronized(this) {
-            val instance = BrohaDatabase.getDatabase(
-                context, "bookmarks").brohaDao()
-            INSTANCE = instance
-            // return instance
-            instance
-        }
+        get() =
+            INSTANCE
+                ?: synchronized(this) {
+                    val instance =
+                        BrohaDatabase.getDatabase(
+                                context,
+                                "bookmarks",
+                            )
+                            .brohaDao()
+                    INSTANCE = instance
+                    // return instance
+                    instance
+                }
 
     init {
         val settingsPreference = SettingsSharedPreference.instance
@@ -31,7 +37,6 @@ class FavClient(private val context: Context) {
 
         // Singleton prevents multiple instances of DAO opening at the
         // same time.
-        @Volatile
-        private var INSTANCE: BrohaDao? = null
+        @Volatile private var INSTANCE: BrohaDao? = null
     }
 }

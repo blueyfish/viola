@@ -10,15 +10,20 @@ import tipz.viola.settings.SettingsSharedPreference
 
 @OptIn(DeprecatedSettingKey::class)
 object FrancescoMigrations : Migration(5) {
-    override val keyPairsUpdate: Array<Pair<String, Any>> = arrayOf(
-        Pair(SettingsKeys.startPageColor, -1),
-        Pair(SettingsKeys.autoFadeToolbar, 1),
-        Pair(SettingsKeys.legacyToolbar, 0),
-        Pair(SettingsKeys.historySearchSuggestions, 1),
-        Pair(SettingsKeys.renderingLayers, LAYER_TYPE_HARDWARE),
-        Pair(SettingsKeys.sendReferer, 1),
-    )
-    override val keysRemoval: Array<String> = arrayOf(
-        SettingsKeys.adServerId, SettingsKeys.adServerUrl)
-    override fun process(pref: SettingsSharedPreference) { }
+    override val keyPairsUpdate: Array<Pair<String, Any>> =
+        arrayOf(
+            Pair(SettingsKeys.startPageColor, -1),
+            Pair(SettingsKeys.autoFadeToolbar, 1),
+            Pair(SettingsKeys.legacyToolbar, 0),
+            Pair(SettingsKeys.historySearchSuggestions, 1),
+            Pair(SettingsKeys.renderingLayers, LAYER_TYPE_HARDWARE),
+            Pair(SettingsKeys.sendReferer, 1),
+        )
+    override val keysRemoval: Array<String> =
+        arrayOf(
+            SettingsKeys.adServerId,
+            SettingsKeys.adServerUrl,
+        )
+
+    override fun process(pref: SettingsSharedPreference) {}
 }

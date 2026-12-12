@@ -45,7 +45,7 @@ class CustomTabsActivity : VWebViewActivity(true) {
         }
 
         /* Back button */
-        val actionBarBack : AppCompatImageView = binding.close
+        val actionBarBack: AppCompatImageView = binding.close
         actionBarBack.setOnClickListener { finishAndRemoveTaskExt() }
 
         /* Title and Host */
@@ -73,8 +73,7 @@ class CustomTabsActivity : VWebViewActivity(true) {
         swipeRefreshLayout = binding.layoutWebview.swipe
 
         // Setup Web App Mode
-        if (intent.getBooleanExtra(EXTRA_LAUNCH_AS_WEBAPP, false))
-            appbar.visibility = View.GONE
+        if (intent.getBooleanExtra(EXTRA_LAUNCH_AS_WEBAPP, false)) appbar.visibility = View.GONE
 
         /* WebView */
         webview = binding.layoutWebview.webview

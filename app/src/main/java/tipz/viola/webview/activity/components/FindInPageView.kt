@@ -33,10 +33,12 @@ import tipz.viola.ext.getSelectableItemBackground
 import tipz.viola.webview.activity.BrowserActivity
 
 class FindInPageView(
-    context: Context, attrs: AttributeSet?
-): ConstraintLayout(context, attrs) {
+    context: Context,
+    attrs: AttributeSet?,
+) : ConstraintLayout(context, attrs) {
     private val activity = context as BrowserActivity
-    private val actionBarHeight = context.resources.getDimension(R.dimen.actionbar_widget_height).toInt()
+    private val actionBarHeight =
+        context.resources.getDimension(R.dimen.actionbar_widget_height).toInt()
 
     val closeButton = AppCompatImageView(context)
     val searchQueryEditText = AppCompatEditText(context)
@@ -126,47 +128,57 @@ class FindInPageView(
         addView(previousTermButton)
 
         // Set-up search edit text
-        searchQueryEditText.apply {
-            layoutParams = LayoutParams(0, actionBarHeight).apply {
-                setPadding(
-                    context.dpToPx(16), 0,
-                    context.dpToPx(16), 0
-                )
-            }
-            setBackgroundDrawable(
-                AppCompatResources.getDrawable(context, R.drawable.round_corner_elevated)
-            )
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            isSingleLine = true
-            isHorizontalFadingEdgeEnabled = true
-
-            imeOptions = (EditorInfo.IME_ACTION_SEARCH
-                    shl EditorInfo.IME_FLAG_NO_EXTRACT_UI
-                    shl EditorInfo.IME_FLAG_NO_FULLSCREEN)
-            setSelectAllOnFocus(true)
-
-            setOnEditorActionListener { _, actionId, _ ->
-                return@setOnEditorActionListener when (actionId) {
-                    EditorInfo.IME_ACTION_SEARCH -> {
-                        text?.toString()?.takeUnless { it.isEmpty() }?.also {
-                            onStartSearchCallback?.invoke(it)
-                        } ?: run {
-                            clearSearch()
-                        }
-                        true
+        searchQueryEditText
+            .apply {
+                layoutParams =
+                    LayoutParams(0, actionBarHeight).apply {
+                        setPadding(
+                            context.dpToPx(16),
+                            0,
+                            context.dpToPx(16),
+                            0,
+                        )
                     }
+                setBackgroundDrawable(
+                    AppCompatResources.getDrawable(context, R.drawable.round_corner_elevated)
+                )
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                isSingleLine = true
+                isHorizontalFadingEdgeEnabled = true
 
-                    else -> {
-                        false
+                imeOptions =
+                    (EditorInfo.IME_ACTION_SEARCH shl
+                        EditorInfo.IME_FLAG_NO_EXTRACT_UI shl
+                        EditorInfo.IME_FLAG_NO_FULLSCREEN)
+                setSelectAllOnFocus(true)
+
+                setOnEditorActionListener { _, actionId, _ ->
+                    return@setOnEditorActionListener when (actionId) {
+                        EditorInfo.IME_ACTION_SEARCH -> {
+                            text
+                                ?.toString()
+                                ?.takeUnless { it.isEmpty() }
+                                ?.also {
+                                    onStartSearchCallback?.invoke(it)
+                                }
+                                ?: run {
+                                    clearSearch()
+                                }
+                            true
+                        }
+
+                        else -> {
+                            false
+                        }
                     }
                 }
             }
-        }.updateLayoutParams<LayoutParams> {
-            topToTop = ConstraintSet.PARENT_ID
-            bottomToBottom = ConstraintSet.PARENT_ID
-            startToEnd = closeButton.id
-            endToStart = previousTermButton.id
-        }
+            .updateLayoutParams<LayoutParams> {
+                topToTop = ConstraintSet.PARENT_ID
+                bottomToBottom = ConstraintSet.PARENT_ID
+                startToEnd = closeButton.id
+                endToStart = previousTermButton.id
+            }
         addView(searchQueryEditText)
 
         createButtons(searchClearButton)
@@ -187,11 +199,12 @@ class FindInPageView(
         addView(searchClearButton)
 
         searchResultCountTextView.apply {
-            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-                topToTop = ConstraintSet.PARENT_ID
-                bottomToBottom = ConstraintSet.PARENT_ID
-                endToStart = searchClearButton.id
-            }
+            layoutParams =
+                LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+                    topToTop = ConstraintSet.PARENT_ID
+                    bottomToBottom = ConstraintSet.PARENT_ID
+                    endToStart = searchClearButton.id
+                }
             isVisible = false
         }
         addView(searchResultCountTextView)
@@ -200,9 +213,10 @@ class FindInPageView(
     /* UI related */
     private fun createButtons(view: AppCompatImageView) = view.apply {
         id = ViewCompat.generateViewId()
-        layoutParams = LayoutParams(actionBarHeight, actionBarHeight).apply {
-            setPadding(context.dpToPx(12))
-        }
+        layoutParams =
+            LayoutParams(actionBarHeight, actionBarHeight).apply {
+                setPadding(context.dpToPx(12))
+            }
         setColorFilter(context.getOnSurfaceColor())
         setBackgroundResource(context.getSelectableItemBackground())
 
@@ -215,17 +229,22 @@ class FindInPageView(
 
     fun expand(viewVisible: Boolean = isVisible) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN) return
-        val transitionSet = TransitionSet()
-            .addTransition(
-                Slide(if (activity.reverseBarMode) Gravity.BOTTOM else Gravity.TOP)
-                .addTarget(this)
-                .setDuration(resources.getInteger(R.integer.anim_toolbar_expand_slide_speed).toLong())
-            )
-            .addTransition(
-                Fade()
-                .addTarget(this)
-                .setDuration(resources.getInteger(R.integer.anim_toolbar_expand_fade_speed).toLong())
-            )
+        val transitionSet =
+            TransitionSet()
+                .addTransition(
+                    Slide(if (activity.reverseBarMode) Gravity.BOTTOM else Gravity.TOP)
+                        .addTarget(this)
+                        .setDuration(
+                            resources.getInteger(R.integer.anim_toolbar_expand_slide_speed).toLong()
+                        )
+                )
+                .addTransition(
+                    Fade()
+                        .addTarget(this)
+                        .setDuration(
+                            resources.getInteger(R.integer.anim_toolbar_expand_fade_speed).toLong()
+                        )
+                )
         TransitionManager.beginDelayedTransition(this, transitionSet)
         visibility = if (viewVisible) View.GONE else View.VISIBLE
     }

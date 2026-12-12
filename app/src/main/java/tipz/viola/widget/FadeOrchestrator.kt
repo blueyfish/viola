@@ -21,6 +21,7 @@ class FadeOrchestrator(private val context: Context) {
             field = value
             resetAnim()
         }
+
     var requireInitialClickToFade = false
 
     fun resetAnim() {
@@ -37,15 +38,17 @@ class FadeOrchestrator(private val context: Context) {
         fadeViewList.forEach {
             val animate = it.animate()
             animate.alpha(0.25f)
-            animate.duration = context.resources.getInteger(
-                R.integer.anim_fullscreen_fab_fade_out_speed).toLong()
-            animate.setListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator, isReverse: Boolean) {
-                    faded = true
+            animate.duration =
+                context.resources.getInteger(R.integer.anim_fullscreen_fab_fade_out_speed).toLong()
+            animate.setListener(
+                object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator, isReverse: Boolean) {
+                        faded = true
+                    }
                 }
-            })
-            animate.startDelay = context.resources.getInteger(
-                R.integer.anim_fullscreen_fab_fade_out_delay).toLong()
+            )
+            animate.startDelay =
+                context.resources.getInteger(R.integer.anim_fullscreen_fab_fade_out_delay).toLong()
             animate.start()
         }
     }
@@ -57,8 +60,7 @@ class FadeOrchestrator(private val context: Context) {
         view.setOnClickListener {
             // Animations
             firstFade = false
-            if (faded) resetAnim()
-            else onClickListener?.onClick(view)
+            if (faded) resetAnim() else onClickListener?.onClick(view)
         }
         view.setOnLongClickListener {
             resetAnim()

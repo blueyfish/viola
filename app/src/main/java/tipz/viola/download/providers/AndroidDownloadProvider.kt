@@ -9,12 +9,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.net.Uri
 import android.os.Build
 import android.util.Log
 import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
 import androidx.core.net.toUri
+import java.io.File
 import tipz.viola.R
 import tipz.viola.download.DownloadCapabilities
 import tipz.viola.download.DownloadProvider
@@ -22,21 +22,22 @@ import tipz.viola.download.DownloadUtils
 import tipz.viola.download.database.Droha
 import tipz.viola.ext.isOnline
 import tipz.viola.ext.showMessage
-import java.io.File
 
 class AndroidDownloadProvider(override val context: Context) : DownloadProvider {
     private var downloadID: Long = 0
-    private val onDownloadComplete: BroadcastReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1)
-            if (downloadID == id) stopDownload()
+    private val onDownloadComplete: BroadcastReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1)
+                if (downloadID == id) stopDownload()
+            }
         }
-    }
 
-    override val capabilities = listOf(
-        DownloadCapabilities.PROTOCOL_HTTP,
-        DownloadCapabilities.PROTOCOL_HTTPS
-    )
+    override val capabilities =
+        listOf(
+            DownloadCapabilities.PROTOCOL_HTTP,
+            DownloadCapabilities.PROTOCOL_HTTPS,
+        )
     override var statusListener: DownloadProvider.Companion.DownloadStatusListener? = null
 
     override fun resolveFilename(downloadObject: Droha) {
@@ -71,8 +72,7 @@ class AndroidDownloadProvider(override val context: Context) : DownloadProvider 
             // Let this downloaded file be scanned by MediaScanner - so that it can
             // show up in Gallery app, for example.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                @Suppress("Deprecation")
-                request.allowScanningByMediaScanner()
+                @Suppress("Deprecation") request.allowScanningByMediaScanner()
             }
 
             // Referer header for some sites which use the same HTML link for the download link
@@ -80,7 +80,8 @@ class AndroidDownloadProvider(override val context: Context) : DownloadProvider 
 
             // Notify client once download is completed
             request.setNotificationVisibility(
-                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+            )
 
             // Delete file if exists
             val file = File(downloadObject.downloadPath, filename!!)
@@ -88,16 +89,18 @@ class AndroidDownloadProvider(override val context: Context) : DownloadProvider 
 
             request.setDestinationUri(file.toUri())
             request.setMimeType(
-                MimeTypeMap.getSingleton().getMimeTypeFromExtension(
-                    MimeTypeMap.getFileExtensionFromUrl(uriString)
-                )
+                MimeTypeMap.getSingleton()
+                    .getMimeTypeFromExtension(MimeTypeMap.getFileExtensionFromUrl(uriString))
             )
 
             // Set user agent and Cookies
             request.addRequestHeader("User-Agent", userAgent)
-            CookieManager.getInstance().getCookie(uriString)?.takeUnless { it.isEmpty() }?.let {
-                request.addRequestHeader("Cookie", it)
-            }
+            CookieManager.getInstance()
+                .getCookie(uriString)
+                ?.takeUnless { it.isEmpty() }
+                ?.let {
+                    request.addRequestHeader("Cookie", it)
+                }
 
             val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
             try {
@@ -112,12 +115,12 @@ class AndroidDownloadProvider(override val context: Context) : DownloadProvider 
                 context.registerReceiver(
                     onDownloadComplete,
                     IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
-                    Context.RECEIVER_EXPORTED
+                    Context.RECEIVER_EXPORTED,
                 )
             } else {
                 context.registerReceiver(
                     onDownloadComplete,
-                    IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+                    IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
                 )
             }
         }

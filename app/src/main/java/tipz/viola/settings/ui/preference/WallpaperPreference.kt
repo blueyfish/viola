@@ -53,8 +53,12 @@ class WallpaperPreference(context: Context, attrs: AttributeSet) : Preference(co
         colorWallpaper = binding.colorWallpaperCard
 
         listOf(changeWallpaper, resetWallpaper, colorWallpaper).forEach {
-            it.setCardBackgroundColor(SurfaceColors.getColorForElevation(
-                context, 1 * context.resources.displayMetrics.density))
+            it.setCardBackgroundColor(
+                SurfaceColors.getColorForElevation(
+                    context,
+                    1 * context.resources.displayMetrics.density,
+                )
+            )
         }
 
         changeWallpaper.setOnClickListener {
@@ -75,22 +79,26 @@ class WallpaperPreference(context: Context, attrs: AttributeSet) : Preference(co
 
         colorWallpaper.setOnClickListener {
             val picker = ColorPickerView(context)
-            picker.setInitialColor(settingsPreference.getInt(SettingsKeys.startPageColor)
-                .takeIf { it != -1 } ?: Color.WHITE)
+            picker.setInitialColor(
+                settingsPreference.getInt(SettingsKeys.startPageColor).takeIf { it != -1 }
+                    ?: Color.WHITE
+            )
             picker.setEnabledAlpha(true)
             picker.setEnabledBrightness(true)
 
-            activeColorPickerDialog = MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.dialog_start_page_solid_color_picker)
-                .setPositiveButton(context.resources.getString(
-                    context.getFrameworkIdentifier("date_time_set"))) { _, _ ->
-                    settingsPreference.setInt(SettingsKeys.startPageColor, picker.color)
-                    setWallpaperPreview()
-                }
-                .setNegativeButton(context.resources.getString(android.R.string.cancel), null)
-                .setOnDismissListener { activeColorPickerDialog = null }
-                .setView(picker)
-                .create()
+            activeColorPickerDialog =
+                MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.dialog_start_page_solid_color_picker)
+                    .setPositiveButton(
+                        context.resources.getString(context.getFrameworkIdentifier("date_time_set"))
+                    ) { _, _ ->
+                        settingsPreference.setInt(SettingsKeys.startPageColor, picker.color)
+                        setWallpaperPreview()
+                    }
+                    .setNegativeButton(context.resources.getString(android.R.string.cancel), null)
+                    .setOnDismissListener { activeColorPickerDialog = null }
+                    .setView(picker)
+                    .create()
             activeColorPickerDialog?.show()
         }
 
@@ -111,14 +119,16 @@ class WallpaperPreference(context: Context, attrs: AttributeSet) : Preference(co
         // Try applying colors first
         if (settingsPreference.getInt(SettingsKeys.startPageColor) != -1) {
             previewWallpaper.setBackgroundColor(
-                settingsPreference.getInt(SettingsKeys.startPageColor))
+                settingsPreference.getInt(SettingsKeys.startPageColor)
+            )
             if (!wallpaperForegroundFlag()) return
         }
 
         // Then, try applying wallpapers
         try {
-            bitmap = MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
-                .toDrawable(context.resources)
+            bitmap =
+                MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
+                    .toDrawable(context.resources)
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -127,8 +137,9 @@ class WallpaperPreference(context: Context, attrs: AttributeSet) : Preference(co
     }
 
     companion object {
-        fun wallpaperForegroundFlag() = SettingsSharedPreference.instance.getIntBool(
-            ExperimentalSettingsKeys.wallpaperForegroundLayer)
-                && Build.VERSION.SDK_INT > Build.VERSION_CODES.M
+        fun wallpaperForegroundFlag() =
+            SettingsSharedPreference.instance.getIntBool(
+                ExperimentalSettingsKeys.wallpaperForegroundLayer
+            ) && Build.VERSION.SDK_INT > Build.VERSION_CODES.M
     }
 }
